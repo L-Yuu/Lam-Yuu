@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lam Yuu · 电视剧与书籍阅读记录</title>
+<title>Lam Yuu · 剧与书</title>
 <meta name="theme-color" content="#1c1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,9 +56,14 @@ button{cursor:pointer}
 .traffic i:nth-child(2){background:#febc2e}
 .traffic i:nth-child(3){background:#28c840}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px}
-.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--t1);flex:none}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--t1);flex:none;overflow:hidden;padding:0}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
 .brand-name{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.2}
 .brand-sub{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--t3);margin-top:3px}
+.side-tag .twig{font-family:var(--mono);font-size:10px;color:var(--t3);flex:none;margin-right:-3px}
+.tagchip .twig,.tag-pick .twig{font-family:var(--mono);font-size:10px;color:var(--t3);margin-right:-2px}
+.tagchip.sub{background:rgba(255,255,255,.035)}
+.tag-pick.sub{opacity:.94}
 .side-scroll{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px;min-height:0}
 .side-label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--t3);padding:10px 10px 6px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase}
 .side-label .mini-link{font-family:var(--sans);font-size:11px;letter-spacing:0}
@@ -178,6 +183,8 @@ button{cursor:pointer}
 .badge.status.drop .bdot{background:#8e8e93}
 .card-body{display:flex;flex-direction:column;gap:8px;padding:13px 14px 14px;flex:1;min-width:0}
 .card-title{font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-alt{font-size:11.5px;line-height:1.4;color:var(--t3);margin:-4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
+.card-author{font-size:11px;line-height:1.4;color:var(--t3);margin:-3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-score{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:24px}
 .score-num{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1;color:#f5f5f7}
 .score-max{font-family:var(--mono);font-size:10px;color:var(--t3)}
@@ -208,6 +215,7 @@ button{cursor:pointer}
 .row-main{min-width:0;display:flex;flex-direction:column;gap:4px}
 .row-top{display:flex;align-items:center;gap:8px;min-width:0}
 .row-title{font-family:var(--serif);font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
+.row-alt{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .rbadge{font-size:10px;padding:0 5px;height:18px;border-radius:4px;border:1px solid var(--line);color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
 .rbadge.watch{color:#ffc266;border-color:rgba(255,159,10,.4)}
 .rbadge.done{color:#7ee394;border-color:rgba(48,209,88,.35)}
@@ -216,6 +224,7 @@ button{cursor:pointer}
 .row-sub{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-review{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-right{display:flex;align-items:center;gap:12px}
+.row-links{display:flex;align-items:center;gap:5px}
 .row-score{font-family:var(--serif);font-size:22px;font-weight:700;min-width:44px;text-align:right;white-space:nowrap}
 .row-score small{font-family:var(--mono);font-size:9.5px;color:var(--t3);font-weight:400;margin-left:2px}
 
@@ -250,6 +259,10 @@ button{cursor:pointer}
 .detail-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .detail-info{min-width:0;padding-right:4px}
 .detail-title{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.22;margin:0 0 12px;letter-spacing:-.01em;padding-right:26px}
+.detail-title.has-alt{margin-bottom:4px}
+.detail-alt{font-size:15.5px;line-height:1.45;color:#9a9aa2;margin:0 0 10px;padding-right:26px;word-break:break-word;letter-spacing:.01em}
+.detail-author{display:flex;align-items:baseline;gap:7px;font-size:12.5px;line-height:1.6;color:var(--t2);margin:0 0 10px}
+.detail-author b{font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:500;color:var(--t3);flex:none}
 .detail-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tagchip.sm{height:23px;font-size:11px;padding:0 7px}
 .d-review{display:flex;gap:18px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);margin-top:14px}
@@ -265,6 +278,26 @@ button{cursor:pointer}
 .char-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;color:var(--t1)}
 .char-chip button{border:0;background:none;color:var(--t3);padding:0 2px;font-size:13px;line-height:1;display:inline-flex}
 .char-chip button:hover{color:var(--red-t)}
+
+/* ---------- 资源链接（百度网盘 / 豆瓣 / 夸克 / 迅雷…） ---------- */
+.link-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;height:26px;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;color:var(--t1)}
+.link-chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.link-chip button{border:0;background:none;color:var(--t3);padding:0 2px;font-size:13px;line-height:1;display:inline-flex}
+.link-chip button:hover{color:var(--red-t)}
+.res-block{margin:0}
+.res-title{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--t3);margin:14px 0 7px}
+.res-row{display:flex;flex-wrap:wrap;gap:8px}
+.res-pill{display:inline-flex;align-items:center;gap:9px;min-width:116px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.045);color:var(--t1);font-size:13px;text-decoration:none;transition:background .18s,border-color .18s}
+.res-pill:hover{background:rgba(255,255,255,.09);border-color:var(--line-3);color:#fff}
+.res-pill .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.res-pill .res-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.res-pill .res-arrow{color:var(--t3);flex:none}
+.res-pill.sm{min-width:0;height:24px;padding:0 8px;border-radius:6px;font-size:11px;gap:5px}
+.res-pill.sm .dot{width:6px;height:6px}
+.res-pill.sm .res-arrow{width:10px;height:10px}
+.res-pill.sm .res-name{max-width:96px}
+.card-links{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.res-more{font-family:var(--mono);font-size:10px;color:var(--t3)}
 .d-foot{margin-top:20px}
 .d-date{font-family:var(--mono);font-size:10.5px;color:var(--t3);letter-spacing:.03em}
 .d-actions{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -353,10 +386,13 @@ button{cursor:pointer}
 .dot-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
 .dot-btn:hover{border-color:var(--line-3)}
 .dot-btn i{width:10px;height:10px;border-radius:50%;display:block}
-.tm-name{flex:1;height:30px;font-size:12.5px;background:transparent;border-color:transparent;padding:0 8px}
+.tm-name{flex:1;height:30px;font-size:12.5px;background:transparent;border-color:transparent;padding:0 8px;min-width:56px}
 .tm-name:hover{border-color:var(--line)}
 .tm-name:focus{background:rgba(255,255,255,.07)}
-.tm-count{font-family:var(--mono);font-size:10.5px;color:var(--t3);flex:none;width:44px;text-align:right}
+.tm-parent-sel{flex:none;width:112px;height:28px;font-size:11px;padding:0 20px 0 8px;border-radius:6px;color:var(--t2)}
+.tm-row .twig{font-family:var(--mono);font-size:10px;color:var(--t3);flex:none;margin-right:-4px}
+.tag-new-row .tm-parent{height:32px;font-size:12px;flex:none;width:118px;padding:0 20px 0 8px}
+.tm-count{font-family:var(--mono);font-size:10.5px;color:var(--t3);flex:none;width:40px;text-align:right}
 .tm-empty{margin:0;padding:18px;text-align:center;font-size:12px}
 
 /* ---------- 确认框 & Toast ---------- */
@@ -424,8 +460,16 @@ button{cursor:pointer}
   .row-review{display:none}
   .row{padding:10px 12px;gap:10px}
   .row-right{gap:8px}
+  .row-links .res-pill:nth-child(n+2), .row-links .res-more{display:none}
   .add-btn span{display:none}
   .add-btn{padding:0 10px}
+  .tm-row{gap:6px}
+  .tm-count{display:none}
+  .tm-parent-sel{width:88px;font-size:10.5px;padding:0 18px 0 6px}
+  .tm-name{min-width:34px;padding:0 4px}
+  .tag-new-row{flex-wrap:wrap}
+  .tag-new-row .tm-parent{width:100%;flex:1 1 100%}
+  .detail-alt{font-size:14px}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
@@ -436,7 +480,7 @@ button{cursor:pointer}
   <aside class="sidebar" id="sidebar" aria-label="资料库导航">
     <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">书</div>
+      <div class="brand-mark" aria-hidden="true"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NGoEbFBITomhxcxDiVecNF77nJi" alt=""></div>
       <div>
         <div class="brand-name">Lam Yuu</div>
         <div class="brand-sub">BOOKS &amp; SERIES</div>
@@ -456,7 +500,6 @@ button{cursor:pointer}
         <button type="button" role="menuitem" data-action="export">导出备份（JSON）</button>
         <button type="button" role="menuitem" data-action="import">导入备份…</button>
         <button type="button" role="menuitem" data-action="open-sync">GitHub 同步…</button>
-        <button type="button" role="menuitem" data-action="load-seed">载入示例数据</button>
         <hr>
         <button type="button" role="menuitem" class="danger" data-action="clear-all">清空全部数据…</button>
       </div>
@@ -572,10 +615,25 @@ button{cursor:pointer}
               <p class="field-error" id="errName" hidden>请填写名称</p>
             </div>
             <div class="field">
+              <label class="lbl" for="edTitleEn">外语名 <span class="lbl-hint">选填，显示在名称下方</span></label>
+              <input class="input" id="edTitleEn" maxlength="120" placeholder="原名 / 外语剧名，如 Taming the Lion With a Single Leash" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label class="lbl" for="edAuthor">作者 <span class="lbl-hint">导演 / 编剧 / 作者，可填多个</span></label>
+              <input class="input" id="edAuthor" maxlength="80" placeholder="选填，例如：辛爽、丹尼尔·凯斯…" autocomplete="off">
+            </div>
+            <div class="field">
               <label class="lbl" for="edCharInput">角色名 <span class="lbl-hint">回车添加，可填多个</span></label>
               <div class="chip-input" id="charBox">
                 <span id="charChips"></span>
                 <input id="edCharInput" placeholder="例如：王响、龚彪…" autocomplete="off" maxlength="20">
+              </div>
+            </div>
+            <div class="field">
+              <label class="lbl" for="edLinkInput">资源链接 <span class="lbl-hint">百度网盘、豆瓣等，粘贴后回车添加，点击可直达</span></label>
+              <div class="chip-input" id="linkBox">
+                <span id="linkChips"></span>
+                <input id="edLinkInput" placeholder="粘贴 https://pan.baidu.com/… 或 https://movie.douban.com/…" autocomplete="off" spellcheck="false" maxlength="600">
               </div>
             </div>
           </div>
@@ -611,12 +669,12 @@ button{cursor:pointer}
 
         <div class="field">
           <div class="score-head">
-            <label class="lbl" for="edScore">评分 <span class="lbl-hint">拖动选择分数</span></label>
+            <label class="lbl" for="edScore">评分 <span class="lbl-hint">拖动选择分数，0.1 一档</span></label>
             <span class="score-read"><b id="edScoreVal">未评分</b><span id="edScoreMax">/ 10</span></span>
           </div>
           <div class="slider">
             <div class="track"><i class="fill" id="edScoreFill"></i></div>
-            <input type="range" id="edScore" min="0" max="10" step="0.5" value="0">
+            <input type="range" id="edScore" min="0" max="10" step="0.1" value="0">
           </div>
           <div class="slider-ticks" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
         </div>
@@ -646,9 +704,10 @@ button{cursor:pointer}
     </button>
   </div>
   <div class="dlg-body">
-    <p class="tm-hint">分类是你自己定义的标签。改名字或点色点换颜色，会同步到所有使用它的记录；删除分类不会删除记录。</p>
+    <p class="tm-hint">分类是你自己定义的标签，可以做成多层级（例如「剧集 › 国产剧」，层级和标准都由你定，深度不限）。改名字或点色点换颜色会同步到所有记录；每行的「上级分类」下拉可随时调整归到哪一级；删除分类不会删除记录，它的子分类会自动上移一级。</p>
     <div class="tm-list" id="tmList"></div>
     <div class="tag-new-row">
+      <select class="select tm-parent" id="tmParent" aria-label="新分类的上级分类"></select>
       <input class="input" id="tmInput" placeholder="输入新分类名称，回车创建…" maxlength="16" autocomplete="off" aria-label="新建分类名称">
       <button type="button" class="btn btn-sm btn-primary" id="tmAdd">新建分类</button>
     </div>
@@ -765,64 +824,14 @@ function pVert(o) {
 }
 
 /* ============================================================
-   三、示例数据 & 存储
+   三、存储
    ============================================================ */
-function seedData() {
-  const now = Date.now(), DAY = 864e5;
-  const names = ['悬疑', '国产剧', '高分', '美剧', '科幻', '末日', '日剧', '治愈', '小说', '社科', '非虚构', '文学', '哲学', '经典'];
-  const tags = names.map((name, i) => ({ id: uid('t'), name, color: TAG_COLORS[i % TAG_COLORS.length] }));
-  const tid = n => tags.find(t => t.name === n).id;
-  const mk = (cd, ud, o) => { const { tagNames, ...rest } = o; return { id: uid('r'), seed: true, createdAt: now - cd * DAY, updatedAt: now - ud * DAY, ...rest, tags: tagNames.map(tid) }; };
-  const records = [
-    mk(40, 0.4, {
-      type: 'tv', title: '漫长的季节', status: 'done', episode: null, totalEpisodes: null, score: 9.4,
-      synopsis: '1990 年代东北小城桦林，火车司机王响在河边发现一具碎尸。二十年后，旧案重启，他与妹夫龚彪、退休警察马德胜重新凑到一起，想在被时代洪流冲散的岁月里，打捞一个被淹没的答案。',
-      review: '把一个凶案故事拍成了一代人的挽歌。王响的执拗、彪子的荒诞、马队的意难平，最后都落在那句「往前看，别回头」里。',
-      characters: ['王响', '龚彪', '马德胜', '沈墨', '傅卫军'], tagNames: ['悬疑', '国产剧', '高分'],
-      cover: svgURI(pFrame({ bg: '#1d2733', ink: '#efe6d5', accent: '#d8a657', label: 'SERIES · 2023', lines: ['漫长的', '季节'], fs: 92 }))
-    }),
-    mk(18, 1.2, {
-      type: 'tv', title: '最后生还者 第二季', status: 'watching', episode: 3, totalEpisodes: 7, score: 8.5,
-      synopsis: '末日之后的第五年，艾莉与乔尔的关系在创伤与谎言中出现裂痕；当旧日恩怨找上门来，她的旅程彻底偏离了方向。',
-      review: '节奏比第一季更沉。真正让人不安的不是感染者，而是乔尔与艾莉之间越来越说不出口的话。',
-      characters: ['艾莉', '乔尔', '蒂娜', '艾比'], tagNames: ['美剧', '科幻', '末日'],
-      cover: svgURI(pChar({ bg: '#20261f', ink: '#e8ecd9', accent: '#9db07a', big: '生', label: 'SERIES · 2025', en: 'THE LAST OF US', lines: ['最后生还者', '第二季'] }))
-    }),
-    mk(55, 3, {
-      type: 'tv', title: '重启人生', status: 'done', episode: null, totalEpisodes: null, score: 9.1,
-      synopsis: '33 岁的公务员近藤麻美意外身亡，被通知下辈子会变成危地马拉的食蚁兽。为了攒够功德，她一次次重启同一段人生。',
-      review: '用最琐碎的日常讲最温柔的命题。没有拯救世界，只有把身边的人照顾好，就已经很了不起。',
-      characters: ['近藤麻美', '夏希', '美穗', '真理'], tagNames: ['日剧', '治愈'],
-      cover: svgURI(pRing({ bg: '#2a2131', ink: '#f0e6f4', accent: '#e08cae', label: 'SERIES · 2023', en: 'REBORN · 重启', lines: ['重启', '人生'], fs: 90 }))
-    }),
-    mk(90, 6, {
-      type: 'book', title: '献给阿尔吉侬的花束', status: null, episode: null, totalEpisodes: null, score: 9.0,
-      synopsis: '智力障碍的实验室清洁工查理接受了脑部手术，智商在短时间内飞速提升，也逐渐看清了曾经善待他的人的真相。',
-      review: '从笨拙的错别字到锐利的思辨，最后又回到错别字。读完像陪一个人走完了浓缩的一生，很久缓不过来。',
-      characters: ['查理·高登', '阿尔吉侬', '爱丽丝·纪尼安', '尼姆教授'], tagNames: ['科幻', '小说', '高分'],
-      cover: svgURI(pFrame({ bg: '#ece4d4', ink: '#26201b', accent: '#b9503f', label: 'BOOK · 1959', lines: ['献给', '阿尔吉侬', '的花束'], fs: 78 }))
-    }),
-    mk(120, 12, {
-      type: 'book', title: '置身事内：中国政府与经济发展', status: null, episode: null, totalEpisodes: null, score: 8.8,
-      synopsis: '从地方政府的财政收支、土地金融与产业投资出发，讲清中国经济过去四十年高速增长的微观机制，以及当下要面对的结构性问题。',
-      review: '不堆模型，也不喊口号。上篇讲政府怎么运转，下篇讲由它长出来的经济现象，读完看新闻的坐标完全不一样了。',
-      characters: [], tagNames: ['社科', '非虚构'], cover: null
-    }),
-    mk(200, 20, {
-      type: 'book', title: '悉达多', status: null, episode: null, totalEpisodes: null, score: 8.6,
-      synopsis: '古印度贵族青年悉达多舍弃优越出身，历经苦修、欲望与失去，最终在一条河边学会倾听世界，找到了属于自己的道路。',
-      review: '每个人都在找自己的阿特曼。道理书里早读过无数遍，但跟着悉达多真的活一遍，才像是懂了。',
-      characters: ['悉达多', '乔文达', '伽摩拉', '瓦苏德瓦'], tagNames: ['文学', '哲学', '经典'],
-      cover: svgURI(pVert({ bg: '#d9d0bd', ink: '#241f19', accent: '#3f6b5a', title: '悉达多', label: 'BOOK · 1922', en: 'SIDDHARTHA', sub: '赫尔曼·黑塞' }))
-    })
-  ];
-  return { tags, records };
-}
 
 function normTag(t) {
   return {
     id: String(t.id || uid('t')),
     name: String(t.name || '').trim() || '未命名',
+    parentId: t.parentId ? String(t.parentId) : null,
     color: /^#[0-9a-f]{3,8}$/i.test(t.color || '') ? t.color : TAG_COLORS[0],
     updatedAt: +t.updatedAt || 0
   };
@@ -838,11 +847,14 @@ function normRec(r) {
     type: isTv ? 'tv' : 'book',
     seed: r.seed === true,
     title: String(r.title || '未命名'),
+    titleEn: String(r.titleEn || '').trim(),
+    author: String(r.author || '').trim(),
+    links: Array.isArray(r.links) ? r.links.map(x => String(typeof x === 'string' ? x : ((x && x.url) || '')).trim()).filter(Boolean) : [],
     synopsis: String(r.synopsis || ''),
     cover: (typeof r.cover === 'string' && r.cover) ? r.cover : null,
     characters: Array.isArray(r.characters) ? r.characters.map(String).filter(Boolean) : [],
     tags: Array.isArray(r.tags) ? r.tags.map(String) : [],
-    score: (typeof r.score === 'number' && r.score > 0) ? clamp(r.score, 0.5, 10) : null,
+    score: (typeof r.score === 'number' && r.score > 0) ? clamp(r.score, 0.1, 10) : null,
     review: String(r.review || ''),
     status: isTv ? tvStatus(r) : null,
     episode: watching ? (Number.isFinite(+r.episode) ? clamp(Math.floor(+r.episode), 0, 9999) : 0) : null,
@@ -883,20 +895,44 @@ function initStore() {
           tags: Array.isArray(d.tags) ? d.tags.map(normTag) : [],
           tomb: (d.tomb && d.tomb.records && d.tomb.tags) ? d.tomb : { records: {}, tags: {} }
         };
+        sanitizeTags();
         // 丢弃指向已不存在分类的引用
         const ids = new Set(db.tags.map(t => t.id));
         db.records.forEach(r => { r.tags = r.tags.filter(id => ids.has(id)); });
+        purgeLegacySeed();
         loadPrefs();
         loadSync();
         return;
       }
     }
   } catch (e) {}
-  db = seedData();
-  db.tomb = { records: {}, tags: {} };
+  db = { records: [], tags: [], tomb: { records: {}, tags: {} } };
   persist();
   loadPrefs();
   loadSync();
+}
+// 旧版本内置的预置示例记录：现在不再提供示例数据，打开时把旧的预置示例（及没再使用的预置分类）一并清掉
+const LEGACY_SEED_TAGS = new Set(['剧集', '国产剧', '美剧', '日剧', '科幻', '末日', '悬疑', '书籍', '小说', '非虚构', '社科', '文学', '哲学', '经典', '高分', '治愈']);
+function purgeLegacySeed() {
+  const seeds = db.records.filter(r => r.seed === true);
+  if (!seeds.length) return;
+  const now = Date.now();
+  seeds.forEach(r => { db.tomb.records[r.id] = now; });
+  db.records = db.records.filter(r => r.seed !== true);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const used = new Set();
+    db.records.forEach(r => r.tags.forEach(id => used.add(id)));
+    for (const t of [...db.tags]) {
+      if (!LEGACY_SEED_TAGS.has(t.name) || used.has(t.id)) continue;
+      if (db.tags.some(c => c.parentId === t.id)) continue;
+      db.tags = db.tags.filter(x => x !== t);
+      db.tomb.tags[t.id] = now;
+      changed = true;
+    }
+  }
+  writeLocal();
 }
 function loadPrefs() {
   try {
@@ -911,6 +947,104 @@ function loadPrefs() {
 const tagById = id => db.tags.find(t => t.id === id);
 const recById = id => db.records.find(r => r.id === id);
 const countTag = id => db.records.filter(r => r.tags.includes(id)).length;
+
+/* ---------- 多层级分类辅助 ---------- */
+// 按树形前序展开全部分类：[{ t, depth }]，父级总排在子级前面，层级深度不限
+function tagTreeList() {
+  const out = [], seen = new Set();
+  const walk = (pid, depth) => {
+    for (const t of db.tags) {
+      if (seen.has(t.id) || (t.parentId || null) !== pid) continue;
+      seen.add(t.id); out.push({ t, depth }); walk(t.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  for (const t of db.tags) if (!seen.has(t.id)) { seen.add(t.id); out.push({ t, depth: 0 }); }
+  return out;
+}
+// 自身 + 全部下级分类的 id 集合
+function tagDescendants(id) {
+  const out = new Set([id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const t of db.tags) if (t.parentId && out.has(t.parentId) && !out.has(t.id)) { out.add(t.id); grew = true; }
+  }
+  return out;
+}
+function tagPath(t) {
+  const names = []; let cur = t, guard = 0;
+  while (cur && guard++ < 30) { names.unshift(cur.name); cur = cur.parentId ? tagById(cur.parentId) : null; }
+  return names.join(' › ');
+}
+// 统计包含所有下级分类在内的记录数
+function countTagDeep(id) {
+  const ids = tagDescendants(id);
+  return db.records.filter(r => r.tags.some(x => ids.has(x))).length;
+}
+// 修正非法父级引用与环
+function sanitizeTags() {
+  const ids = new Set(db.tags.map(t => t.id));
+  const byId = new Map(db.tags.map(t => [t.id, t]));
+  for (const t of db.tags) {
+    if (!t.parentId || t.parentId === t.id || !ids.has(t.parentId)) { t.parentId = null; continue; }
+    const seen = new Set([t.id]); let cur = byId.get(t.parentId);
+    while (cur) {
+      if (seen.has(cur.id)) { t.parentId = null; break; }
+      seen.add(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : null;
+    }
+  }
+}
+
+/* ---------- 资源链接：自动识别站点，点击直达 ---------- */
+const LINK_SITES = [
+  { test: /(^|\.)(pan\.baidu\.com|yun\.baidu\.com|baidu\.com)$/i, label: '百度网盘', color: '#4e6ef2' },
+  { test: /(^|\.)(douban\.com)$/i, label: '豆瓣', color: '#2f9e44' },
+  { test: /(^|\.)(pan\.quark\.cn|quark\.cn)$/i, label: '夸克网盘', color: '#7a5cf0' },
+  { test: /(^|\.)(pan\.xunlei\.com|xunlei\.com)$/i, label: '迅雷网盘', color: '#1fc0c0' },
+  { test: /(^|\.)(alipan\.com|aliyundrive\.com)$/i, label: '阿里云盘', color: '#5b7cff' },
+  { test: /(^|\.)(115\.com|115cdn\.com)$/i, label: '115', color: '#3b82f6' },
+  { test: /(^|\.)(pan\.uc\.cn|drive\.uc\.cn)$/i, label: 'UC网盘', color: '#ff7a1a' }
+];
+function linkInfo(url) {
+  let u = null;
+  try { u = new URL(url); } catch (e) {}
+  if (!u) return { label: '链接', color: '#8e8e93', host: '' };
+  const host = u.hostname.replace(/^www\./i, '');
+  const hit = LINK_SITES.find(s => s.test.test(host));
+  return { label: hit ? hit.label : host, color: hit ? hit.color : '#8e8e93', host };
+}
+function normLinkUrl(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  const m = s.match(/https?:\/\/[^\s<>"'，。；、）)】]+/i);
+  if (m) s = m[0];
+  else if (/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(s)) s = 'https://' + s;
+  else return '';
+  s = s.replace(/[.,;:!?]+$/, '');
+  try { const u = new URL(s); if (u.protocol !== 'http:' && u.protocol !== 'https:') return ''; return u.toString(); } catch (e) { return ''; }
+}
+// 从一段文本里提取链接；百度网盘分享文案里的「提取码：xxxx」会自动拼到链接上
+function extractLinks(raw) {
+  const text = String(raw || '');
+  const out = [];
+  const re = /https?:\/\/[^\s<>"'，。；、）)】]+/gi;
+  let m;
+  while ((m = re.exec(text))) { const u = normLinkUrl(m[0]); if (u) out.push(u); }
+  if (!out.length) { const u = normLinkUrl(text); if (u) out.push(u); }
+  const pwd = text.match(/提取码[：:\s]*([a-zA-Z0-9]{4})/);
+  if (pwd) out.forEach((u, i) => {
+    try {
+      const x = new URL(u);
+      if (/(^|\.)baidu\.com$/i.test(x.hostname) && !x.searchParams.get('pwd')) { x.searchParams.set('pwd', pwd[1]); out[i] = x.toString(); }
+    } catch (e) {}
+  });
+  return [...new Set(out)];
+}
+function linkPillHTML(url, cls = '') {
+  const li = linkInfo(url);
+  return `<a class="res-pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(li.label + ' · ' + url)}"><i class="dot" style="background:${li.color}"></i><span class="res-name">${esc(li.label)}</span><svg class="res-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`;
+}
 
 /* ============================================================
    四、Toast / 确认框 / 弹层
@@ -968,7 +1102,7 @@ function getVisible() {
   const list = db.records.filter(r => {
     if (state.type !== 'all' && r.type !== state.type) return false;
     if (state.status !== 'all') { if (r.type !== 'tv' || r.status !== state.status) return false; }
-    if (state.tag && !r.tags.includes(state.tag)) return false;
+    if (state.tag) { const tagSet = tagDescendants(state.tag); if (!r.tags.some(id => tagSet.has(id))) return false; }
     if (state.score !== 'all') {
       if (state.score === 'unrated') { if (r.score != null) return false; }
       else if (r.score == null || r.score < parseFloat(state.score)) return false;
@@ -976,13 +1110,14 @@ function getVisible() {
     if (state.cover === 'yes' && !r.cover) return false;
     if (state.cover === 'no' && r.cover) return false;
     if (tokens.length) {
-      const tagNames = r.tags.map(id => (tagById(id) || {}).name || '').join(' ');
+      const tagNames = r.tags.map(id => { const t = tagById(id); return t ? tagPath(t) : ''; }).join(' ');
       const epText = r.type === 'tv'
         ? (r.status === 'watching' ? `正在追 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : '已完结'))
         : '书籍 图书';
+      const linkText = (r.links || []).map(u => linkInfo(u).label + ' ' + u).join(' ');
       const hay = [
-        r.title, r.synopsis, r.review, ...(r.characters || []), tagNames,
-        r.type === 'tv' ? '电视剧 剧集 连续剧' : '书籍 书 图书',
+        r.title, r.titleEn, r.author, r.synopsis, r.review, ...(r.characters || []), tagNames, linkText,
+        r.type === 'tv' ? '电视剧 剧集 连续剧 导演 编剧 作者' : '书籍 书 图书 作者',
         epText,
         r.score != null ? String(r.score) : '未评分'
       ].join('\n').toLowerCase();
@@ -1042,10 +1177,13 @@ function recordCard(r) {
     <div class="cover">${coverHTML(r)}${badges}</div>
     <div class="card-body">
       <h3 class="card-title">${esc(r.title)}</h3>
+      ${r.titleEn ? `<p class="card-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</p>` : ''}
+      ${r.author ? `<p class="card-author" title="作者：${esc(r.author)}">作者 · ${esc(r.author)}</p>` : ''}
       <div class="card-score">${scoreRow}</div>
       ${watching && total ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, ep / total * 100)}%"></i></div>` : ''}
       <p class="card-review">${r.review ? esc(r.review) : '<span class="muted">还没有写评论</span>'}</p>
       ${r.characters.length ? `<div class="card-chars"><b>角色</b>${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</div>` : ''}
+      ${r.links && r.links.length ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm')).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
       ${tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : ''}
     </div>
   </article>`;
@@ -1057,17 +1195,20 @@ function recordRow(r) {
   const tags = r.tags.map(tagById).filter(Boolean);
   const sub = [
     tags.map(t => t.name).join(' / '),
+    r.author ? '作者：' + r.author : '',
+    r.links && r.links.length ? '资源：' + r.links.map(u => linkInfo(u).label).join(' / ') : '',
     r.characters.length ? '角色：' + r.characters.slice(0, 3).join('、') : '',
     watching ? (total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`) : ''
   ].filter(Boolean).join('　·　');
   return `<div class="row" data-action="open-record" data-id="${r.id}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="row-thumb">${coverHTML(r)}</div>
     <div class="row-main">
-      <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${isTv ? `<span class="rbadge ${STATUS_CLS[tvStatus(r)]}"><i></i>${STATUS_LABEL[tvStatus(r)]}</span>` : `<span class="rbadge">书籍</span>`}</div>
+      <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[tvStatus(r)]}"><i></i>${STATUS_LABEL[tvStatus(r)]}</span>` : `<span class="rbadge">书籍</span>`}</div>
       ${r.review ? `<div class="row-review">${esc(r.review)}</div>` : ''}
       ${sub ? `<div class="row-sub">${esc(sub)}</div>` : ''}
     </div>
     <div class="row-right">
+      ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm')).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
       ${watching ? `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled' : ''}>+1 集</button>` : ''}
       <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
     </div>
@@ -1115,7 +1256,7 @@ function renderSidebar() {
   if (!db.tags.length) {
     sideTags.innerHTML = `<div class="side-empty">还没有分类，添加记录时可以创建自己的标签。</div>`;
   } else {
-    sideTags.innerHTML = db.tags.map(t => `<button type="button" class="side-tag ${state.tag === t.id ? 'on' : ''}" data-action="tag" data-tag="${t.id}"><i class="dot" style="background:${t.color}"></i><span class="name">${esc(t.name)}</span><span class="count">${countTag(t.id)}</span></button>`).join('');
+    sideTags.innerHTML = tagTreeList().map(({ t, depth }) => `<button type="button" class="side-tag ${state.tag === t.id ? 'on' : ''}" data-action="tag" data-tag="${t.id}" title="${esc(tagPath(t))}" style="padding-left:${10 + depth * 14}px">${depth ? '<span class="twig" aria-hidden="true">└</span>' : ''}<i class="dot" style="background:${t.color}"></i><span class="name">${esc(t.name)}</span><span class="count">${countTagDeep(t.id)}</span></button>`).join('');
   }
 
   const scored = recs.filter(r => r.score != null);
@@ -1170,13 +1311,13 @@ function renderTagbar() {
     el.innerHTML = `<span class="f-label">分类</span><div class="tagbar-empty"><span>还没有分类标签</span><button type="button" class="mini-link" data-action="open-tags">去新建</button></div>`;
     return;
   }
-  el.innerHTML = `<span class="f-label">分类</span><div class="taglist">${db.tags.map(t => `<button type="button" class="tagchip ${state.tag === t.id ? 'on' : ''}" data-action="tag" data-tag="${t.id}" aria-pressed="${state.tag === t.id}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}<span class="tc">${countTag(t.id)}</span></button>`).join('')}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>`;
+  el.innerHTML = `<span class="f-label">分类</span><div class="taglist">${tagTreeList().map(({ t, depth }) => `<button type="button" class="tagchip ${state.tag === t.id ? 'on' : ''} ${depth ? 'sub' : ''}" data-action="tag" data-tag="${t.id}" data-depth="${depth}" aria-pressed="${state.tag === t.id}" title="${esc(tagPath(t))}">${depth ? '<span class="twig" aria-hidden="true">└</span>' : ''}<i class="dot" style="background:${t.color}"></i>${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`).join('')}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>`;
 }
 
 function renderList(list) {
   const zone = $('#listZone');
   if (!db.records.length) {
-    zone.innerHTML = `<div class="empty"><div class="empty-mark">${ic.book}</div><h3>从第一部开始</h3><p>把看过的电视剧和读完的书收进来：封面上传、简介、角色名、评分与评论、自己定义的分类，都能在这里检索。</p><div class="empty-actions"><button type="button" class="btn btn-primary" data-action="open-editor">${ic.plus}添加第一条记录</button><button type="button" class="btn" data-action="load-seed">载入示例数据</button></div></div>`;
+    zone.innerHTML = `<div class="empty"><div class="empty-mark">${ic.book}</div><h3>从第一部开始</h3><p>把看过的电视剧和读完的书收进来：封面上传、简介、角色名、评分与评论、自己定义的分类，都能在这里检索。</p><div class="empty-actions"><button type="button" class="btn btn-primary" data-action="open-editor">${ic.plus}添加第一条记录</button></div></div>`;
     return;
   }
   if (!list.length) {
@@ -1229,8 +1370,11 @@ function renderDetail(r) {
       <div class="detail-cover">${coverHTML(r)}</div>
       <div class="detail-info">
         <p class="eyebrow">${isTv ? 'SERIES' : 'BOOK'} · ${isTv ? '电视剧' : '书籍'}</p>
-        <h2 class="detail-title">${esc(r.title)}</h2>
-        <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
+        <h2 class="detail-title ${r.titleEn ? 'has-alt' : ''}">${esc(r.title)}</h2>
+        ${r.titleEn ? `<p class="detail-alt">${esc(r.titleEn)}</p>` : ''}
+        ${r.author ? `<p class="detail-author"><b>作者</b><span>${esc(r.author)}</span></p>` : ''}
+        <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选：${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
+        ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u)).join('')}</div></div>` : ''}
         ${watching ? epPanelHTML(r) : ''}
         <div class="d-review">${scoreBlock}<p class="d-review-text">${r.review ? nl(r.review) : '<span class="muted">还没有写评论</span>'}</p></div>
         <div class="d-sec"><h4>简介</h4><p>${r.synopsis ? nl(r.synopsis) : '<span class="muted">暂无简介</span>'}</p></div>
@@ -1302,19 +1446,23 @@ function openEditor(id = null, cameFromDetail = false) {
   fromDetail = !!cameFromDetail;
   draft = rec
     ? JSON.parse(JSON.stringify(rec))
-    : { type: 'tv', status: 'done', title: '', synopsis: '', cover: null, characters: [], tags: [], score: 0, review: '', episode: 1, totalEpisodes: null };
+    : { type: 'tv', status: 'done', title: '', titleEn: '', author: '', synopsis: '', cover: null, characters: [], tags: [], links: [], score: 0, review: '', episode: 1, totalEpisodes: null };
+  if (!Array.isArray(draft.links)) draft.links = [];
   if (draft.score == null) draft.score = 0;
   if (draft.type === 'tv' && !draft.status) draft.status = 'done';
 
   $('#editTitle').textContent = rec ? '编辑记录' : '添加记录';
   $('#edSave').textContent = rec ? '保存修改' : '保存记录';
   $('#edName').value = draft.title || '';
+  $('#edTitleEn').value = draft.titleEn || '';
+  $('#edAuthor').value = draft.author || '';
   $('#edSynopsis').value = draft.synopsis || '';
   $('#edReview').value = draft.review || '';
   $('#edScore').value = draft.score || 0;
   $('#edEp').value = draft.episode ?? 1;
   $('#edTotal').value = draft.totalEpisodes ?? '';
   $('#edCharInput').value = '';
+  $('#edLinkInput').value = '';
   $('#edTagInput').value = '';
   $('#errName').hidden = true; $('#errEp').hidden = true;
   $('#edName').classList.remove('invalid');
@@ -1352,10 +1500,15 @@ function renderEditorState() {
 
   $('#charChips').innerHTML = draft.characters.map((c, i) => `<span class="char-chip">${esc(c)}<button type="button" data-action="ed-char-remove" data-i="${i}" aria-label="移除 ${esc(c)}">×</button></span>`).join('');
 
+  $('#linkChips').innerHTML = (draft.links || []).map((u, i) => {
+    const li = linkInfo(u);
+    return `<span class="link-chip" title="${esc(u)}"><i class="dot" style="background:${li.color}"></i>${esc(li.label)}<button type="button" data-action="ed-link-remove" data-i="${i}" aria-label="移除 ${esc(li.label)} 链接">×</button></span>`;
+  }).join('');
+
   $('#edTags').innerHTML = db.tags.length
-    ? db.tags.map(t => {
+    ? tagTreeList().map(({ t, depth }) => {
         const on = draft.tags.includes(t.id);
-        return `<button type="button" class="tag-pick ${on ? 'on' : ''}" data-action="ed-tag-toggle" data-id="${t.id}" aria-pressed="${on}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}${on ? ' ✓' : ''}</button>`;
+        return `<button type="button" class="tag-pick ${on ? 'on' : ''} ${depth ? 'sub' : ''}" data-action="ed-tag-toggle" data-id="${t.id}" aria-pressed="${on}" title="${esc(tagPath(t))}">${depth ? '<span class="twig" aria-hidden="true">└</span>' : ''}<i class="dot" style="background:${t.color}"></i>${esc(t.name)}${on ? ' ✓' : ''}</button>`;
       }).join('')
     : `<span class="muted">还没有分类，在下面输入创建第一个</span>`;
 
@@ -1372,6 +1525,20 @@ function commitChars(raw) {
   return added;
 }
 
+function commitLinks(raw) {
+  const found = extractLinks(raw);
+  if (!found.length) { return 0; }
+  if (!Array.isArray(draft.links)) draft.links = [];
+  let added = 0, dup = 0;
+  for (const u of found) {
+    if (draft.links.includes(u)) { dup++; continue; }
+    if (draft.links.length >= 10) { showToast('一条记录最多放 10 个资源链接', { duration: 1600 }); break; }
+    draft.links.push(u); added++;
+  }
+  if (dup && !added) showToast('这个链接已经添加过了', { duration: 1400 });
+  return added;
+}
+
 function addTagFromEditorInput() {
   const inp = $('#edTagInput');
   const name = inp.value.trim();
@@ -1380,7 +1547,7 @@ function addTagFromEditorInput() {
   if (!tag) {
     if (name.length > 16) { showToast('分类名最多 16 个字'); return; }
     const snap = JSON.stringify(db);
-    tag = { id: uid('t'), name, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() };
+    tag = { id: uid('t'), name, parentId: null, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() };
     db.tags.push(tag);
     if (!persist()) { db = JSON.parse(snap); return; }
     render();
@@ -1400,6 +1567,8 @@ function saveEditor(e) {
 
   // 把输入框里还没回车的角色一起收进来
   if ($('#edCharInput').value.trim()) { commitChars($('#edCharInput').value); $('#edCharInput').value = ''; }
+  // 以及还没回车的资源链接
+  if ($('#edLinkInput').value.trim()) { commitLinks($('#edLinkInput').value); $('#edLinkInput').value = ''; }
 
   const isTv = draft.type === 'tv';
   const watching = isTv && draft.status === 'watching';
@@ -1417,11 +1586,14 @@ function saveEditor(e) {
   const data = {
     type: draft.type,
     title,
+    titleEn: $('#edTitleEn').value.trim(),
+    author: $('#edAuthor').value.trim(),
     synopsis: $('#edSynopsis').value.trim(),
     cover: draft.cover || null,
     characters: draft.characters.filter(Boolean),
     tags: draft.tags.filter(id => db.tags.some(t => t.id === id)),
-    score: draft.score > 0 ? clamp(draft.score, 0.5, 10) : null,
+    links: (draft.links || []).filter(Boolean),
+    score: draft.score > 0 ? clamp(draft.score, 0.1, 10) : null,
     review: $('#edReview').value.trim(),
     status: isTv ? (draft.status === 'dropped' ? 'dropped' : (watching ? 'watching' : 'done')) : null,
     episode: watching ? ep : null,
@@ -1482,13 +1654,28 @@ function handleCoverFile(file) {
    ============================================================ */
 function renderTagManager() {
   const list = $('#tmList');
+  const tree = tagTreeList();
+  const indent = depth => '　'.repeat(depth);
+  // 新建区的「上级分类」下拉
+  const sel = $('#tmParent');
+  const keepP = sel.value;
+  sel.innerHTML = `<option value="">顶级分类</option>` + tree.map(({ t, depth }) => `<option value="${t.id}">${indent(depth)}${depth ? '└ ' : ''}${esc(t.name)}</option>`).join('');
+  if (keepP && [...sel.options].some(o => o.value === keepP)) sel.value = keepP; else sel.value = '';
   if (!db.tags.length) { list.innerHTML = `<p class="muted tm-empty">还没有分类标签，在下方新建一个。</p>`; return; }
-  list.innerHTML = db.tags.map(t => `<div class="tm-row">
+  list.innerHTML = tree.map(({ t, depth }) => {
+    const blocked = tagDescendants(t.id);
+    const opts = [`<option value="">顶级分类</option>`]
+      .concat(tree.filter(x => !blocked.has(x.t.id)).map(x => `<option value="${x.t.id}" ${t.parentId === x.t.id ? 'selected' : ''}>${indent(x.depth)}${x.depth ? '└ ' : ''}${esc(x.t.name)}</option>`))
+      .join('');
+    return `<div class="tm-row" style="padding-left:${10 + depth * 16}px">
+    ${depth ? '<span class="twig" aria-hidden="true">└</span>' : ''}
     <button type="button" class="dot-btn" data-action="tag-color" data-id="${t.id}" title="点击更换颜色" aria-label="更换颜色"><i style="background:${t.color}"></i></button>
     <input class="tm-name input" value="${esc(t.name)}" data-id="${t.id}" maxlength="16" aria-label="分类名称">
-    <span class="tm-count">${countTag(t.id)} 条</span>
+    <select class="select tm-parent-sel" data-id="${t.id}" aria-label="上级分类" title="更改上级分类（自定义层级）">${opts}</select>
+    <span class="tm-count" title="含下级分类的记录数">${countTagDeep(t.id)} 条</span>
     <button type="button" class="btn btn-sm btn-ghost danger" data-action="tag-delete" data-id="${t.id}">删除</button>
-  </div>`).join('');
+  </div>`;
+  }).join('');
 }
 function openTagManager() {
   renderTagManager();
@@ -1508,25 +1695,44 @@ function renameTag(id, raw) {
   const input = $(`.tm-name[data-id="${id}"]`);
   if (!name) { showToast('分类名不能为空'); if (input) input.value = t.name; return; }
   if (name.length > 16) { showToast('分类名最多 16 个字'); if (input) input.value = t.name; return; }
-  if (db.tags.some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) { showToast(`已有同名分类「${name}」`); if (input) input.value = t.name; return; }
+  if (db.tags.some(x => x.id !== id && (x.parentId || null) === (t.parentId || null) && x.name.toLowerCase() === name.toLowerCase())) { showToast(`同一级下已有同名分类「${name}」`); if (input) input.value = t.name; return; }
   if (t.name === name) return;
   t.name = name;
   t.updatedAt = Date.now();
   persist(); render(); renderTagManager();
   showToast(`分类已改名为「${name}」`, { duration: 1500 });
 }
+function setTagParent(id, parentId) {
+  const t = tagById(id); if (!t) return;
+  parentId = parentId || null;
+  if (parentId) {
+    if (parentId === id || !tagById(parentId) || tagDescendants(id).has(parentId)) { showToast('不能把分类放到它自己或它的子分类下面'); renderTagManager(); return; }
+  }
+  if ((t.parentId || null) === parentId) return;
+  const snap = JSON.stringify(db);
+  t.parentId = parentId;
+  t.updatedAt = Date.now();
+  if (!persist()) { db = JSON.parse(snap); return; }
+  render(); renderTagManager();
+  showToast(parentId ? `已把「${t.name}」移到「${tagById(parentId).name}」下` : `「${t.name}」已改为顶级分类`, { duration: 1600 });
+}
 function addTagFromManager() {
   const inp = $('#tmInput');
   const name = inp.value.trim();
   if (!name) { inp.focus(); return; }
   if (name.length > 16) { showToast('分类名最多 16 个字'); return; }
-  if (db.tags.some(t => t.name.toLowerCase() === name.toLowerCase())) { showToast(`已有同名分类「${name}」`); return; }
+  const psel = $('#tmParent');
+  const pid = (psel && psel.value && tagById(psel.value)) ? psel.value : null;
+  if (db.tags.some(t => (t.parentId || null) === pid && t.name.toLowerCase() === name.toLowerCase())) {
+    showToast(`${pid ? `「${tagById(pid).name}」下` : ''}已有同名分类「${name}」`); return;
+  }
   const snap = JSON.stringify(db);
-  db.tags.push({ id: uid('t'), name, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() });
+  db.tags.push({ id: uid('t'), name, parentId: pid, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() });
   if (!persist()) { db = JSON.parse(snap); return; }
   inp.value = '';
   render(); renderTagManager();
-  showToast(`已新建分类「${name}」`);
+  if (pid) { const s = $('#tmParent'); if (s && [...s.options].some(o => o.value === pid)) s.value = pid; }
+  showToast(`已新建分类「${name}」${pid ? `，属于「${tagById(pid).name}」` : ''}`);
 }
 function deleteTag(id) {
   const idx = db.tags.findIndex(t => t.id === id);
@@ -1534,17 +1740,20 @@ function deleteTag(id) {
   const snap = JSON.stringify(db);
   const [tag] = db.tags.splice(idx, 1);
   db.tomb.tags[tag.id] = Date.now();
+  const kidIds = db.tags.filter(t => t.parentId === id).map(t => t.id);
+  db.tags.forEach(t => { if (t.parentId === id) { t.parentId = tag.parentId || null; t.updatedAt = Date.now(); } });
   const affected = db.records.filter(r => r.tags.includes(id)).map(r => r.id);
   db.records.forEach(r => { r.tags = r.tags.filter(x => x !== id); });
   if (state.tag === id) state.tag = null;
   if (!persist()) { db = JSON.parse(snap); return; }
   render(); renderTagManager();
-  showToast(`已删除分类「${tag.name}」`, {
+  showToast(kidIds.length ? `已删除分类「${tag.name}」，它的 ${kidIds.length} 个子分类已上移一级` : `已删除分类「${tag.name}」`, {
     label: '撤销',
     fn: () => {
       if (db.tags.some(t => t.id === tag.id)) return;
       delete db.tomb.tags[tag.id];
       db.tags.splice(Math.min(idx, db.tags.length), 0, tag);
+      db.tags.forEach(t => { if (kidIds.includes(t.id)) { t.parentId = tag.id; t.updatedAt = Date.now(); } });
       db.records.forEach(r => { if (affected.includes(r.id) && !r.tags.includes(tag.id)) r.tags.push(tag.id); });
       persist(); render(); if ($('#dlgTags').open) renderTagManager();
       showToast('已恢复分类');
@@ -1584,6 +1793,7 @@ function importBackup(file) {
     const ids = new Set(tags.map(t => t.id));
     const records = data.records.map(normRec).map(r => ({ ...r, tags: r.tags.filter(id => ids.has(id)) }));
     db = { records, tags, tomb: (data.tomb && data.tomb.records && data.tomb.tags) ? data.tomb : { records: {}, tags: {} } };
+    sanitizeTags();
     if (!persist()) { db = prev; return; }
     state.tag = null;
     render();
@@ -1592,27 +1802,6 @@ function importBackup(file) {
   };
   reader.onerror = () => showToast('读取文件失败');
   reader.readAsText(file);
-}
-function loadSeed() {
-  const { tags: stags, records: srecs } = seedData();
-  let added = 0;
-  for (const sr of srecs) {
-    if (db.records.some(r => r.type === sr.type && r.title === sr.title)) continue;
-    const newTagIds = [];
-    for (const tid of sr.tags) {
-      const name = (stags.find(t => t.id === tid) || {}).name;
-      if (!name) continue;
-      let t = db.tags.find(x => x.name === name);
-      if (!t) { t = { id: uid('t'), name, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() }; db.tags.push(t); }
-      newTagIds.push(t.id);
-    }
-    db.records.push({ ...sr, tags: newTagIds });
-    added++;
-  }
-  if (!added) { showToast('示例记录已经都在库里了'); return; }
-  if (!persist()) return;
-  render();
-  showToast(`已载入 ${added} 条示例记录`);
 }
 async function askClearAll() {
   if (!db.records.length && !db.tags.length) { showToast('目前没有任何数据'); return; }
@@ -1719,15 +1908,26 @@ function mergeStates(local, remote) {
     if (!cur || (t.updatedAt || 0) > (cur.updatedAt || 0)) tagMap.set(t.id, { ...t });
   }
   let tags = [...tagMap.values()].filter(t => !(tT[t.id] && tT[t.id] >= (t.updatedAt || 0)));
-  const byName = new Map(), alias = {};
-  for (const t of tags) {
-    const key = String(t.name || '').trim().toLowerCase();
-    const cur = byName.get(key);
-    if (!cur) byName.set(key, t);
-    else if ((t.updatedAt || 0) > (cur.updatedAt || 0)) { alias[cur.id] = t.id; byName.set(key, t); }
-    else alias[t.id] = cur.id;
-  }
-  tags = [...byName.values()];
+  const alias = {};
+  const resolve = id => { let x = id, g = 0; while (alias[x] && g++ < 12) x = alias[x]; return x; };
+  const dedupe = list => {
+    const byKey = new Map(), out = [];
+    for (const t of list) {
+      // 同名且同一上级才算重复分类；不同上级下的同名分类各自保留
+      const k = String(t.name || '').trim().toLowerCase() + '|' + (t.parentId || '');
+      const cur = byKey.get(k);
+      if (!cur) { byKey.set(k, t); out.push(t); }
+      else if ((t.updatedAt || 0) > (cur.updatedAt || 0)) { alias[cur.id] = t.id; out[out.indexOf(cur)] = t; byKey.set(k, t); }
+      else alias[t.id] = cur.id;
+    }
+    return out;
+  };
+  tags = dedupe(tags);
+  // 父级引用跟着合并走；指向自己/已不存在的父级升为顶级（环由 sanitizeTags 兜底）
+  tags.forEach(t => { const pid = t.parentId ? resolve(t.parentId) : null; t.parentId = (pid && pid !== t.id) ? pid : null; });
+  tags = dedupe(tags);
+  const mergedTagIds = new Set(tags.map(t => t.id));
+  tags.forEach(t => { if (t.parentId) { t.parentId = resolve(t.parentId); if (t.parentId === t.id || !mergedTagIds.has(t.parentId)) t.parentId = null; } });
 
   // 记录：同 id 取 updatedAt 新者；墓碑生效
   const recMap = new Map();
@@ -1738,7 +1938,7 @@ function mergeStates(local, remote) {
   const validTag = new Set(tags.map(t => t.id));
   const records = [...recMap.values()]
     .filter(r => !(tR[r.id] && tR[r.id] >= (r.updatedAt || 0)))
-    .map(r => ({ ...r, tags: [...new Set((r.tags || []).map(id => alias[id] || id))].filter(id => validTag.has(id)) }));
+    .map(r => ({ ...r, tags: [...new Set((r.tags || []).map(id => resolve(id)))].filter(id => validTag.has(id)) }));
 
   const cutoff = Date.now() - 30 * 864e5;
   const prune = obj => { const o = {}; for (const k in obj) if (obj[k] > cutoff) o[k] = obj[k]; return o; };
@@ -1803,6 +2003,7 @@ async function syncNow(manual = false) {
       : { records: db.records.map(r => ({ ...r })), tags: db.tags.map(t => ({ ...t })), tomb: { records: { ...db.tomb.records }, tags: { ...db.tomb.tags } } };
     const before = JSON.stringify([db.records, db.tags, db.tomb]);
     db.records = merged.records; db.tags = merged.tags; db.tomb = merged.tomb;
+    sanitizeTags();
     if (JSON.stringify([db.records, db.tags, db.tomb]) !== before) { writeLocal(); render(); }
 
     const { files, sigs } = buildGistFiles();
@@ -1914,6 +2115,7 @@ function updateSyncUI() {
 function initEvents() {
   /* 全局点击委托 */
   document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('a.res-pill')) return; // 资源链接直接跳转，不触发卡片/详情动作
     if (!e.target.closest('.side-foot')) closeMenu();
     const el = e.target.closest('[data-action]');
     if (!el) return;
@@ -1950,7 +2152,6 @@ function initEvents() {
       case 'toggle-menu': toggleMenu(); break;
       case 'export': closeMenu(); exportBackup(); break;
       case 'import': closeMenu(); $('#importFile').click(); break;
-      case 'load-seed': closeMenu(); closeDialog($('#dlgEdit')); loadSeed(); break;
       case 'clear-all': closeMenu(); askClearAll(); break;
       case 'confirm-no': resolveConfirm(false); break;
       case 'confirm-yes': resolveConfirm(true); break;
@@ -1974,6 +2175,7 @@ function initEvents() {
         renderEditorState(); break;
       }
       case 'ed-char-remove': draft.characters.splice(+el.dataset.i, 1); renderEditorState(); break;
+      case 'ed-link-remove': if (draft && draft.links) { draft.links.splice(+el.dataset.i, 1); renderEditorState(); } break;
     }
   });
 
@@ -1986,6 +2188,7 @@ function initEvents() {
     else if (t.id === 'coverFile') { handleCoverFile(t.files && t.files[0]); t.value = ''; }
     else if (t.id === 'importFile') { importBackup(t.files && t.files[0]); t.value = ''; }
     else if (t.classList && t.classList.contains('tm-name')) { renameTag(t.dataset.id, t.value); }
+    else if (t.classList && t.classList.contains('tm-parent-sel')) { setTagParent(t.dataset.id, t.value); }
   });
 
   /* 搜索 */
@@ -2013,6 +2216,29 @@ function initEvents() {
     if (/[,，、;；\n]/.test(charInput.value)) { commitChars(charInput.value); charInput.value = ''; renderEditorState(); }
   });
   $('#charBox').addEventListener('click', e => { if (!e.target.closest('button')) charInput.focus(); });
+
+  const linkInput = $('#edLinkInput');
+  linkInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (linkInput.value.trim()) {
+        const n = commitLinks(linkInput.value);
+        if (!n && !/https?:\/\/|^[\w-]+(\.[\w-]+)+/i.test(linkInput.value.trim())) showToast('没有识别到链接，请粘贴完整的 http(s):// 地址', { duration: 1800 });
+        linkInput.value = ''; renderEditorState();
+      }
+    } else if (e.key === 'Backspace' && !linkInput.value && draft && draft.links && draft.links.length) { draft.links.pop(); renderEditorState(); }
+  });
+  linkInput.addEventListener('paste', e => {
+    const cd = e.clipboardData || window.clipboardData;
+    const txt = cd ? cd.getData('text') : '';
+    if (txt && /https?:\/\/|提取码/.test(txt)) {
+      e.preventDefault();
+      const n = commitLinks(txt);
+      if (n) { linkInput.value = ''; renderEditorState(); showToast(`已添加 ${n} 个资源链接`, { duration: 1400 }); }
+      else linkInput.value = txt;
+    }
+  });
+  $('#linkBox').addEventListener('click', e => { if (!e.target.closest('button')) linkInput.focus(); });
   $('#edName').addEventListener('input', () => { if ($('#edName').value.trim()) { $('#errName').hidden = true; $('#edName').classList.remove('invalid'); } });
 
   /* 封面拖拽 & 选择 */
