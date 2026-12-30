@@ -160,10 +160,18 @@ button{cursor:pointer}
 .tagchip.manage{color:var(--t3);border-style:dashed}
 .tagchip.manage:hover{color:var(--t1)}
 .tagbar-empty{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t3)}
-/* 主页分类列表：多层级树（父分类 + 带竖线的子分类块，逐级嵌套） */
-.taglist.tagtree{align-items:center;gap:7px 10px}
-.taggroup{display:inline-flex;align-items:center;gap:5px;max-width:100%}
-.tagkids{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:7px;border-left:1px solid var(--line-2)}
+/* 主页分类列表：母分类同一行（文字+指示器），点击展开，子分类用标签样式逐个在下方独占一行并按层级缩进 */
+.taglist.tagtree{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px}
+.tagrootrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.tagrows{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:2px}
+.tagrow{display:flex;align-items:center;gap:5px;max-width:100%;padding-left:calc((var(--d,1) - 1) * 16px)}
+.tagchip .tcaret{font-family:var(--mono);font-size:9px;color:var(--t3);flex:none}
+/* 第一层母分类：纯文字 + ▸/▾ 指示器，不做成胶囊 */
+.tagchip.tagroot{height:24px;padding:0 2px;gap:5px;border:none;border-radius:0;background:transparent;color:var(--t2);font-size:12.5px;font-weight:500;letter-spacing:.02em}
+.tagchip.tagroot:hover{background:transparent;border-color:transparent;color:var(--t1)}
+.tagchip.tagroot.on{background:transparent;border-color:transparent;color:#9ecbff}
+.tagchip.tagroot .tc{font-family:var(--mono);font-size:10px;color:var(--t3)}
+.tagchip.tagroot.on .tc,.tagchip.tagroot.on .tcaret{color:rgba(158,203,255,.75)}
 
 /* ---------- 字母分组 & 右侧字母导航 ---------- */
 .letter-groups{display:flex;flex-direction:column;gap:24px}
@@ -887,7 +895,7 @@ function normRec(r) {
 
 let db = { records: [], tags: [], tomb: { records: {}, tags: {} } };
 let prefs = { layout: 'grid', sort: 'updated' };
-let state = { type: 'all', status: 'all', tag: null, score: 'all', cover: 'all', q: '' };
+let state = { type: 'all', status: 'all', tag: null, score: 'all', cover: 'all', q: '', tagOpen: new Set() };
 
 function writeLocal() {
   try {
@@ -1381,16 +1389,24 @@ function renderFilterbar() {
   fb.innerHTML = h;
 }
 
-function tagChipHTML(t, depth) {
+function tagChipHTML(t, depth, hasKids, open) {
   const on = state.tag === t.id;
-  return `<button type="button" class="tagchip ${on ? 'on' : ''} ${depth ? 'sub' : ''}" data-action="tag" data-tag="${t.id}" aria-pressed="${on}" title="${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`;
+  const caret = hasKids ? `<span class="tcaret">${open ? '▾' : '▸'}</span>` : '';
+  const dot = depth ? `<i class="dot" style="background:${t.color}"></i>` : '';
+  return `<button type="button" class="tagchip ${depth ? 'sub' : 'tagroot'} ${on ? 'on' : ''} ${hasKids ? 'has-kids' : ''}" data-action="tag" data-tag="${t.id}" aria-pressed="${on}"${hasKids ? ` aria-expanded="${!!open}"` : ''} title="${esc(tagPath(t))}">${caret}${dot}${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`;
 }
-// 分类树：父分类后面紧跟一个带左侧竖线的子分类块，逐级嵌套，层级一眼可见
-function tagGroupHTML(t, depth) {
+// 子分类分支：每个子分类独占一行，前缀 └ 并逐级缩进；有下级的子分类展开后，其下级紧跟在下方继续缩进
+function tagBranchHTML(t, depth) {
   const kids = db.tags.filter(c => c.parentId === t.id);
-  const chip = tagChipHTML(t, depth);
-  if (!kids.length) return chip;
-  return `<div class="taggroup">${chip}<div class="tagkids">${kids.map(k => tagGroupHTML(k, depth + 1)).join('')}</div></div>`;
+  const open = kids.length > 0 && state.tagOpen.has(t.id);
+  let h = `<div class="tagrow" style="--d:${depth}">${tagChipHTML(t, depth, kids.length > 0, open)}</div>`;
+  if (open) h += kids.map(k => tagBranchHTML(k, depth + 1)).join('');
+  return h;
+}
+// 从侧边栏等处选中某个子分类时，展开它在主页分类条里的所有上级
+function openTagAncestors(id) {
+  let t = tagById(id), g = 0;
+  while (t && t.parentId && tagById(t.parentId) && g++ < 12) { state.tagOpen.add(t.parentId); t = tagById(t.parentId); }
 }
 function renderTagbar() {
   const el = $('#tagbar');
@@ -1399,7 +1415,10 @@ function renderTagbar() {
     return;
   }
   const roots = db.tags.filter(t => !t.parentId || !tagById(t.parentId));
-  el.innerHTML = `<span class="f-label">分类</span><div class="taglist tagtree">${roots.map(t => tagGroupHTML(t, 0)).join('')}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>`;
+  const rootChips = roots.map(t => tagChipHTML(t, 0, db.tags.some(c => c.parentId === t.id), state.tagOpen.has(t.id))).join('');
+  const blocks = roots.filter(t => state.tagOpen.has(t.id) && db.tags.some(c => c.parentId === t.id))
+    .map(t => `<div class="tagrows">${db.tags.filter(c => c.parentId === t.id).map(k => tagBranchHTML(k, 1)).join('')}</div>`).join('');
+  el.innerHTML = `<span class="f-label">分类</span><div class="taglist tagtree"><div class="tagrootrow">${rootChips}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>${blocks}</div>`;
 }
 
 function renderList(list) {
@@ -2223,15 +2242,28 @@ function initEvents() {
       case 'nav': navTo(el.dataset.nav); closeDrawer(); break;
       case 'tag': {
         const id = el.dataset.tag;
+        const isBar = el.classList.contains('tagchip');
+        const hasKids = db.tags.some(c => c.parentId === id);
+        if (isBar && hasKids) {
+          // 主页分类条里有下级的分类：点击切换展开/收起；展开时同时选中它
+          if (state.tagOpen.has(id)) {
+            state.tagOpen.delete(id);
+            if (state.tag === id) state.tag = null;
+          } else {
+            state.tagOpen.add(id);
+            state.tag = id;
+          }
+          closeDrawer(); render(); break;
+        }
         const on = state.tag !== id;
         state.tag = on ? id : null;
         // 从侧边栏点分类相当于“进入这个分类”，顺便清掉会冲突的筛选条件
-        if (on && el.classList.contains('side-tag')) { state.status = 'all'; state.score = 'all'; state.cover = 'all'; }
+        if (on && el.classList.contains('side-tag')) { state.status = 'all'; state.score = 'all'; state.cover = 'all'; openTagAncestors(id); }
         closeDrawer(); render(); break;
       }
       case 'tag-from-detail': {
         const id = el.dataset.tag;
-        state.tag = id; state.type = 'all'; state.status = 'all';
+        state.tag = id; state.type = 'all'; state.status = 'all'; openTagAncestors(id);
         closeDialog($('#dlgDetail')); render(); break;
       }
       case 'open-editor': closeDrawer(); openEditor(null); break;
