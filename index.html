@@ -160,11 +160,11 @@ button{cursor:pointer}
 .tagchip.manage{color:var(--t3);border-style:dashed}
 .tagchip.manage:hover{color:var(--t1)}
 .tagbar-empty{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t3)}
-/* 主页分类列表：母分类同一行（文字+指示器），点击展开，子分类用标签样式逐个在下方独占一行并按层级缩进 */
+/* 主页分类列表：母分类同一行（文字+指示器），点击展开，子分类标签在下方横排、排满换行 */
 .taglist.tagtree{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px}
 .tagrootrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
-.tagrows{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:2px}
-.tagrow{display:flex;align-items:center;gap:5px;max-width:100%;padding-left:calc((var(--d,1) - 1) * 16px)}
+.tagrows{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.tagrow{display:inline-flex;align-items:center;max-width:100%;padding-left:calc((var(--d,1) - 1) * 14px)}
 .tagchip .tcaret{font-family:var(--mono);font-size:9px;color:var(--t3);flex:none}
 /* 第一层母分类：纯文字 + ▸/▾ 指示器，不做成胶囊 */
 .tagchip.tagroot{height:24px;padding:0 2px;gap:5px;border:none;border-radius:0;background:transparent;color:var(--t2);font-size:12.5px;font-weight:500;letter-spacing:.02em}
@@ -1296,7 +1296,7 @@ function markRail(L) {
 }
 function jumpToLetter(L) {
   const zone = $('#listZone');
-  // 按名称排序时有字母分组，直接跳到该分组；其他排序下跳到当前顺序里第一个该字母的作品
+  // 列表始终按首字母分组，直接跳到该字母分组（组内含该字母下全部作品）
   let target = zone.querySelector(`.letter-sec[data-letter="${L}"]`);
   if (!target) {
     const rec = getVisible().find(r => titleLetter(r.title) === L);
@@ -1431,20 +1431,16 @@ function renderList(list) {
     zone.innerHTML = `<div class="empty"><div class="empty-mark">${ic.search}</div><h3>没有符合条件的记录</h3><p>试试换个关键词，或者放宽状态、评分、封面与分类的筛选条件。</p><div class="empty-actions"><button type="button" class="btn" data-action="clear-filters">清除全部筛选</button></div></div>`;
     return;
   }
-  if (prefs.sort === 'title') {
-    // 按名称排序时按首字母分组，方便右侧字母导航直达
-    const groups = [];
-    for (const r of list) {
-      const L = titleLetter(r.title);
-      const g = groups[groups.length - 1];
-      if (g && g.L === L) g.items.push(r); else groups.push({ L, items: [r] });
-    }
-    zone.innerHTML = `<div class="letter-groups">${groups.map(g => `<section class="letter-sec" data-letter="${g.L}"><h3 class="letter-head"><span>${g.L === '#' ? '#' : g.L}</span><i></i></h3>${prefs.layout === 'list' ? `<div class="list">${g.items.map(recordRow).join('')}</div>` : `<div class="grid">${g.items.map(recordCard).join('')}</div>`}</section>`).join('')}</div>`;
-    return;
+  // 始终按名称首字母分组：同一首字母的作品（不分中英文）排在一起，组内按当前排序方式排；
+  // 这样右侧字母导航点到哪个字母，就能看到该字母下的全部作品
+  const byL = new Map();
+  for (const r of list) {
+    const L = titleLetter(r.title);
+    if (!byL.has(L)) byL.set(L, []);
+    byL.get(L).push(r);
   }
-  zone.innerHTML = prefs.layout === 'list'
-    ? `<div class="list">${list.map(recordRow).join('')}</div>`
-    : `<div class="grid">${list.map(recordCard).join('')}</div>`;
+  const groups = ALPHA_CHARS.filter(L => byL.has(L)).map(L => ({ L, items: byL.get(L) }));
+  zone.innerHTML = `<div class="letter-groups">${groups.map(g => `<section class="letter-sec" data-letter="${g.L}"><h3 class="letter-head"><span>${g.L === '#' ? '#' : g.L}</span><i></i></h3>${prefs.layout === 'list' ? `<div class="list">${g.items.map(recordRow).join('')}</div>` : `<div class="grid">${g.items.map(recordCard).join('')}</div>`}</section>`).join('')}</div>`;
 }
 
 function syncSearchUI() {
