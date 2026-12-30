@@ -160,6 +160,24 @@ button{cursor:pointer}
 .tagchip.manage{color:var(--t3);border-style:dashed}
 .tagchip.manage:hover{color:var(--t1)}
 .tagbar-empty{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t3)}
+/* 主页分类列表：多层级树（父分类 + 带竖线的子分类块，逐级嵌套） */
+.taglist.tagtree{align-items:center;gap:7px 10px}
+.taggroup{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.tagkids{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;padding-left:7px;border-left:1px solid var(--line-2)}
+
+/* ---------- 字母分组 & 右侧字母导航 ---------- */
+.letter-groups{display:flex;flex-direction:column;gap:24px}
+.letter-sec{scroll-margin-top:14px}
+.letter-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--t2);font-weight:600}
+.letter-head i{flex:1;height:1px;background:var(--line)}
+.alpha-hit{animation:alphaHit 1.5s ease}
+@keyframes alphaHit{0%{box-shadow:0 0 0 2px rgba(10,132,255,.85),0 0 0 0 rgba(10,132,255,.35)}70%{box-shadow:0 0 0 2px rgba(10,132,255,.55),0 0 0 12px rgba(10,132,255,0)}100%{box-shadow:0 0 0 2px rgba(10,132,255,0),0 0 0 14px rgba(10,132,255,0)}}
+.alpha-rail{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;border-radius:12px;background:rgba(28,28,30,.74);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);user-select:none;-webkit-user-select:none;touch-action:none}
+.alpha-rail[hidden]{display:none}
+.alpha-btn{width:20px;height:15px;border:0;border-radius:4px;background:none;padding:0;color:var(--t2);font-family:var(--mono);font-size:9.5px;font-weight:500;line-height:15px;text-align:center;cursor:pointer;transition:background .15s,color .15s}
+.alpha-btn:hover{color:#fff;background:rgba(255,255,255,.12)}
+.alpha-btn.on{color:#9ecbff;background:rgba(10,132,255,.22)}
+.alpha-btn.off{opacity:.28}
 
 /* ---------- 卡片网格 ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px}
@@ -434,8 +452,10 @@ button{cursor:pointer}
   .menu-btn{display:inline-flex}
   .topbar{padding:0 16px;gap:8px}
   .search{margin:0;max-width:none}
-  .content{padding:20px 18px 40px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .content{padding:20px 32px 40px 18px}
+  .alpha-rail{right:3px;padding:5px 2px}
+  .alpha-btn{width:18px;height:14px;line-height:14px;font-size:8.5px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
   .card-body{padding:10px 11px 12px;gap:6px}
   .card-title{font-size:15px}
   .score-num{font-size:19px}
@@ -537,7 +557,7 @@ button{cursor:pointer}
           <select class="select" id="sortSel" aria-label="排序方式">
             <option value="updated">最近更新</option>
             <option value="score">评分最高</option>
-            <option value="title">名称排序</option>
+            <option value="title">名称排序（A–Z）</option>
           </select>
           <div class="seg icon-seg" id="layoutSeg" role="group" aria-label="视图切换">
             <button type="button" data-action="set-layout" data-v="grid" title="网格视图" aria-label="网格视图">
@@ -753,6 +773,7 @@ button{cursor:pointer}
 
 <input type="file" id="coverFile" accept="image/*" hidden>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="alpha-rail" id="alphaRail" aria-label="字母导航：点击或滑动字母跳到对应作品" hidden></div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <script>
@@ -1126,7 +1147,13 @@ function getVisible() {
     return true;
   });
   if (prefs.sort === 'score') list.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  else if (prefs.sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title, 'zh-Hans-CN'));
+  else if (prefs.sort === 'title') list.sort((a, b) => {
+    // 先按名称首字母分组排序（字母顺序，数字/其他排最后），同组内再按名称排
+    const la = titleLetter(a.title), lb = titleLetter(b.title);
+    const oa = la === '#' ? '{' : la, ob = lb === '#' ? '{' : lb;
+    if (oa !== ob) return oa < ob ? -1 : 1;
+    return a.title.localeCompare(b.title, 'zh-Hans-CN');
+  });
   else list.sort((a, b) => b.updatedAt - a.updatedAt);
   return list;
 }
@@ -1173,7 +1200,7 @@ function recordCard(r) {
     scoreRow += `<span class="ep-tag">${total ? `${ep} / ${total} 集` : `第 ${ep} 集`}</span>` +
       `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : 'title="看完一集，点这里 +1"'}>+1 集</button>`;
   }
-  return `<article class="card" data-action="open-record" data-id="${r.id}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
+  return `<article class="card" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="cover">${coverHTML(r)}${badges}</div>
     <div class="card-body">
       <h3 class="card-title">${esc(r.title)}</h3>
@@ -1200,7 +1227,7 @@ function recordRow(r) {
     r.characters.length ? '角色：' + r.characters.slice(0, 3).join('、') : '',
     watching ? (total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`) : ''
   ].filter(Boolean).join('　·　');
-  return `<div class="row" data-action="open-record" data-id="${r.id}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
+  return `<div class="row" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="row-thumb">${coverHTML(r)}</div>
     <div class="row-main">
       <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[tvStatus(r)]}"><i></i>${STATUS_LABEL[tvStatus(r)]}</span>` : `<span class="rbadge">书籍</span>`}</div>
@@ -1222,8 +1249,57 @@ function render() {
   renderFilterbar();
   renderTagbar();
   renderList(list);
+  renderAlphaRail(list);
   syncSearchUI();
   updateSyncUI();
+}
+
+/* ---------- 作品名首字母（字母分组 + 右侧字母导航） ---------- */
+const ALPHA_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
+// 拼音首字母边界字（按 zh-Hans-CN 拼音排序比较得出汉字所属字母）
+const PY_BOUNDS = [['A', '阿'], ['B', '八'], ['C', '嚓'], ['D', '哒'], ['E', '妸'], ['F', '发'], ['G', '旮'], ['H', '铪'], ['J', '丌'], ['K', '咔'], ['L', '垃'], ['M', '妈'], ['N', '拏'], ['O', '噢'], ['P', '妑'], ['Q', '七'], ['R', '呥'], ['S', '仨'], ['T', '他'], ['W', '屲'], ['X', '夕'], ['Y', '丫'], ['Z', '帀']];
+let cnCollator = null;
+try { cnCollator = new Intl.Collator('zh-Hans-CN'); } catch (e) {}
+function titleLetter(title) {
+  const s = String(title || '').trim();
+  if (!s) return '#';
+  const c = s[0];
+  if (/[a-zA-Z]/.test(c)) return c.toUpperCase();
+  if (/[\u3400-\u9fff]/.test(c) && cnCollator) {
+    let L = '#';
+    for (const [k, ch] of PY_BOUNDS) { if (cnCollator.compare(c, ch) >= 0) L = k; else break; }
+    return L;
+  }
+  return '#';
+}
+function renderAlphaRail(list) {
+  const rail = $('#alphaRail');
+  if (!rail) return;
+  if (!list.length) { rail.hidden = true; rail.innerHTML = ''; delete rail.dataset.letter; return; }
+  const avail = new Set(list.map(r => titleLetter(r.title)));
+  rail.hidden = false;
+  const cur = rail.dataset.letter || '';
+  rail.innerHTML = ALPHA_CHARS.map(L => `<button type="button" class="alpha-btn ${avail.has(L) ? '' : 'off'} ${cur === L ? 'on' : ''}" data-alpha="${L}" tabindex="-1" aria-label="${L === '#' ? '其他' : L} 开头的作品">${L}</button>`).join('');
+}
+function markRail(L) {
+  const rail = $('#alphaRail');
+  rail.dataset.letter = L;
+  rail.querySelectorAll('.alpha-btn').forEach(b => b.classList.toggle('on', b.dataset.alpha === L));
+}
+function jumpToLetter(L) {
+  const zone = $('#listZone');
+  // 按名称排序时有字母分组，直接跳到该分组；其他排序下跳到当前顺序里第一个该字母的作品
+  let target = zone.querySelector(`.letter-sec[data-letter="${L}"]`);
+  if (!target) {
+    const rec = getVisible().find(r => titleLetter(r.title) === L);
+    if (rec) target = zone.querySelector(`[data-id="${rec.id}"]`);
+  }
+  markRail(L);
+  if (!target) { showToast(`没有以 ${L} 开头的作品`, { duration: 1200 }); return; }
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  target.classList.remove('alpha-hit'); void target.offsetWidth; target.classList.add('alpha-hit');
+  clearTimeout(jumpToLetter._t);
+  jumpToLetter._t = setTimeout(() => target.classList.remove('alpha-hit'), 1600);
 }
 
 function renderSidebar() {
@@ -1305,13 +1381,25 @@ function renderFilterbar() {
   fb.innerHTML = h;
 }
 
+function tagChipHTML(t, depth) {
+  const on = state.tag === t.id;
+  return `<button type="button" class="tagchip ${on ? 'on' : ''} ${depth ? 'sub' : ''}" data-action="tag" data-tag="${t.id}" aria-pressed="${on}" title="${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`;
+}
+// 分类树：父分类后面紧跟一个带左侧竖线的子分类块，逐级嵌套，层级一眼可见
+function tagGroupHTML(t, depth) {
+  const kids = db.tags.filter(c => c.parentId === t.id);
+  const chip = tagChipHTML(t, depth);
+  if (!kids.length) return chip;
+  return `<div class="taggroup">${chip}<div class="tagkids">${kids.map(k => tagGroupHTML(k, depth + 1)).join('')}</div></div>`;
+}
 function renderTagbar() {
   const el = $('#tagbar');
   if (!db.tags.length) {
     el.innerHTML = `<span class="f-label">分类</span><div class="tagbar-empty"><span>还没有分类标签</span><button type="button" class="mini-link" data-action="open-tags">去新建</button></div>`;
     return;
   }
-  el.innerHTML = `<span class="f-label">分类</span><div class="taglist">${tagTreeList().map(({ t, depth }) => `<button type="button" class="tagchip ${state.tag === t.id ? 'on' : ''} ${depth ? 'sub' : ''}" data-action="tag" data-tag="${t.id}" data-depth="${depth}" aria-pressed="${state.tag === t.id}" title="${esc(tagPath(t))}">${depth ? '<span class="twig" aria-hidden="true">└</span>' : ''}<i class="dot" style="background:${t.color}"></i>${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`).join('')}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>`;
+  const roots = db.tags.filter(t => !t.parentId || !tagById(t.parentId));
+  el.innerHTML = `<span class="f-label">分类</span><div class="taglist tagtree">${roots.map(t => tagGroupHTML(t, 0)).join('')}<button type="button" class="tagchip manage" data-action="open-tags">${ic.gear}管理</button></div>`;
 }
 
 function renderList(list) {
@@ -1322,6 +1410,17 @@ function renderList(list) {
   }
   if (!list.length) {
     zone.innerHTML = `<div class="empty"><div class="empty-mark">${ic.search}</div><h3>没有符合条件的记录</h3><p>试试换个关键词，或者放宽状态、评分、封面与分类的筛选条件。</p><div class="empty-actions"><button type="button" class="btn" data-action="clear-filters">清除全部筛选</button></div></div>`;
+    return;
+  }
+  if (prefs.sort === 'title') {
+    // 按名称排序时按首字母分组，方便右侧字母导航直达
+    const groups = [];
+    for (const r of list) {
+      const L = titleLetter(r.title);
+      const g = groups[groups.length - 1];
+      if (g && g.L === L) g.items.push(r); else groups.push({ L, items: [r] });
+    }
+    zone.innerHTML = `<div class="letter-groups">${groups.map(g => `<section class="letter-sec" data-letter="${g.L}"><h3 class="letter-head"><span>${g.L === '#' ? '#' : g.L}</span><i></i></h3>${prefs.layout === 'list' ? `<div class="list">${g.items.map(recordRow).join('')}</div>` : `<div class="grid">${g.items.map(recordCard).join('')}</div>`}</section>`).join('')}</div>`;
     return;
   }
   zone.innerHTML = prefs.layout === 'list'
@@ -2195,6 +2294,37 @@ function initEvents() {
   const searchInput = $('#searchInput');
   searchInput.addEventListener('input', e => { state.q = e.target.value; render(); });
   $('#searchClear').addEventListener('click', () => { state.q = ''; searchInput.value = ''; render(); searchInput.focus(); });
+
+  /* 右侧字母导航：点击或按住上下滑动 */
+  const alphaRail = $('#alphaRail');
+  if (alphaRail) {
+    let railDown = false, railLast = null;
+    const pickAlpha = e => {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const b = el && el.closest ? el.closest('.alpha-btn') : null;
+      if (!b || !b.dataset.alpha) return;
+      if (b.dataset.alpha === railLast) return;
+      railLast = b.dataset.alpha;
+      jumpToLetter(b.dataset.alpha);
+    };
+    alphaRail.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.alpha-btn')) return;
+      e.preventDefault();
+      railDown = true; railLast = null; alphaRail._t = Date.now();
+      try { alphaRail.setPointerCapture(e.pointerId); } catch (err) {}
+      pickAlpha(e);
+    });
+    alphaRail.addEventListener('click', e => {
+      // 键盘 / 脚本触发的 click：pointerdown 已处理过的不重复跳
+      if (Date.now() - (alphaRail._t || 0) < 500) return;
+      const b = e.target.closest('.alpha-btn');
+      if (b && b.dataset.alpha) jumpToLetter(b.dataset.alpha);
+    });
+    alphaRail.addEventListener('pointermove', e => { if (railDown) pickAlpha(e); });
+    const railUp = e => { railDown = false; try { alphaRail.releasePointerCapture(e.pointerId); } catch (err) {} };
+    alphaRail.addEventListener('pointerup', railUp);
+    alphaRail.addEventListener('pointercancel', railUp);
+  }
 
   /* 编辑器表单 */
   $('#editForm').addEventListener('submit', saveEditor);
