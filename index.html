@@ -1294,18 +1294,31 @@ function markRail(L) {
   rail.dataset.letter = L;
   rail.querySelectorAll('.alpha-btn').forEach(b => b.classList.toggle('on', b.dataset.alpha === L));
 }
+let alphaCycle = { L: '', idx: 0 };
 function jumpToLetter(L) {
   const zone = $('#listZone');
-  // 列表始终按首字母分组，直接跳到该字母分组（组内含该字母下全部作品）
-  let target = zone.querySelector(`.letter-sec[data-letter="${L}"]`);
-  if (!target) {
-    const rec = getVisible().find(r => titleLetter(r.title) === L);
-    if (rec) target = zone.querySelector(`[data-id="${rec.id}"]`);
+  let target = null, extra = '', atSection = false;
+  if (prefs.sort === 'title') {
+    // 名称排序（A–Z）：按首字母分组，直接跳到该字母分组（组内含该字母下全部作品）
+    target = zone.querySelector(`.letter-sec[data-letter="${L}"]`);
+    atSection = !!target;
+    alphaCycle = { L: '', idx: 0 };
+  } else {
+    // 其他排序下同字母作品按当前排序分散在列表里：连续点同一个字母，会在这些作品之间依次轮换
+    const hits = Array.from(zone.querySelectorAll(`[data-lid="${L}"]`));
+    if (hits.length) {
+      const idx = (alphaCycle.L === L ? alphaCycle.idx + 1 : 0) % hits.length;
+      alphaCycle = { L, idx };
+      target = hits[idx];
+      if (hits.length > 1) extra = ` · 第 ${idx + 1}/${hits.length} 部（再点 ${L} 切换下一部）`;
+    }
   }
   markRail(L);
   if (!target) { showToast(`没有以 ${L} 开头的作品`, { duration: 1200 }); return; }
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  target.classList.remove('alpha-hit'); void target.offsetWidth; target.classList.add('alpha-hit');
+  target.scrollIntoView({ behavior: 'smooth', block: atSection ? 'start' : 'center' });
+  zone.querySelectorAll('.alpha-hit').forEach(el => el.classList.remove('alpha-hit'));
+  void target.offsetWidth; target.classList.add('alpha-hit');
+  if (extra) showToast(`${L} 开头${extra}`, { duration: 1800 });
   clearTimeout(jumpToLetter._t);
   jumpToLetter._t = setTimeout(() => target.classList.remove('alpha-hit'), 1600);
 }
@@ -1431,16 +1444,21 @@ function renderList(list) {
     zone.innerHTML = `<div class="empty"><div class="empty-mark">${ic.search}</div><h3>没有符合条件的记录</h3><p>试试换个关键词，或者放宽状态、评分、封面与分类的筛选条件。</p><div class="empty-actions"><button type="button" class="btn" data-action="clear-filters">清除全部筛选</button></div></div>`;
     return;
   }
-  // 始终按名称首字母分组：同一首字母的作品（不分中英文）排在一起，组内按当前排序方式排；
-  // 这样右侧字母导航点到哪个字母，就能看到该字母下的全部作品
-  const byL = new Map();
-  for (const r of list) {
-    const L = titleLetter(r.title);
-    if (!byL.has(L)) byL.set(L, []);
-    byL.get(L).push(r);
+  if (prefs.sort === 'title') {
+    // 仅在名称排序（A–Z）下按首字母分组：同一首字母的作品（中英文一起）排在同一组
+    const byL = new Map();
+    for (const r of list) {
+      const L = titleLetter(r.title);
+      if (!byL.has(L)) byL.set(L, []);
+      byL.get(L).push(r);
+    }
+    const groups = ALPHA_CHARS.filter(L => byL.has(L)).map(L => ({ L, items: byL.get(L) }));
+    zone.innerHTML = `<div class="letter-groups">${groups.map(g => `<section class="letter-sec" data-letter="${g.L}"><h3 class="letter-head"><span>${g.L === '#' ? '#' : g.L}</span><i></i></h3>${prefs.layout === 'list' ? `<div class="list">${g.items.map(recordRow).join('')}</div>` : `<div class="grid">${g.items.map(recordCard).join('')}</div>`}</section>`).join('')}</div>`;
+    return;
   }
-  const groups = ALPHA_CHARS.filter(L => byL.has(L)).map(L => ({ L, items: byL.get(L) }));
-  zone.innerHTML = `<div class="letter-groups">${groups.map(g => `<section class="letter-sec" data-letter="${g.L}"><h3 class="letter-head"><span>${g.L === '#' ? '#' : g.L}</span><i></i></h3>${prefs.layout === 'list' ? `<div class="list">${g.items.map(recordRow).join('')}</div>` : `<div class="grid">${g.items.map(recordCard).join('')}</div>`}</section>`).join('')}</div>`;
+  zone.innerHTML = prefs.layout === 'list'
+    ? `<div class="list">${list.map(recordRow).join('')}</div>`
+    : `<div class="grid">${list.map(recordCard).join('')}</div>`;
 }
 
 function syncSearchUI() {
