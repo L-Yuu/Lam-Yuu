@@ -56,16 +56,16 @@ button{cursor:pointer}
 .traffic i:nth-child(2){background:#febc2e}
 .traffic i:nth-child(3){background:#28c840}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 14px}
-.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--t1);flex:none;overflow:hidden;padding:0}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:18px;font-weight:700;color:var(--t1);flex:none;overflow:hidden;padding:0}
 .brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
-.brand-name{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.2}
+.brand-name{font-family:var(--sans);font-size:16px;font-weight:700;letter-spacing:.02em;line-height:1.2}
 .brand-sub{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--t3);margin-top:3px}
 .side-tag .twig{font-family:var(--mono);font-size:10px;color:var(--t3);flex:none;margin-right:-3px}
 .tagchip .twig,.tag-pick .twig{font-family:var(--mono);font-size:10px;color:var(--t3);margin-right:-2px}
 .tagchip.sub{background:rgba(255,255,255,.035)}
 .tag-pick.sub{opacity:.94}
 .side-scroll{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px;min-height:0}
-.side-label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--t3);padding:10px 10px 6px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase}
+.side-label{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.12em;color:var(--t3);padding:10px 10px 6px;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase}
 .side-label .mini-link{font-family:var(--sans);font-size:11px;letter-spacing:0}
 .side-item{width:100%;display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--t2);font-size:13px;text-align:left;transition:background .18s,color .18s;margin-bottom:2px}
 .side-item .ic{opacity:.75}
@@ -113,8 +113,8 @@ button{cursor:pointer}
 
 /* ---------- 页头 ---------- */
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
-.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--t3);margin:0 0 8px;text-transform:uppercase;font-weight:500}
-.page-title{font-family:var(--serif);font-size:31px;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em;color:var(--t1)}
+.eyebrow{font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:var(--t3);margin:0 0 8px;text-transform:uppercase;font-weight:600}
+.page-title{font-family:var(--sans);font-size:31px;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em;color:var(--t1)}
 .page-meta{font-size:12.5px;color:var(--t2);margin:8px 0 0}
 .head-tools{display:flex;align-items:center;gap:8px;padding-bottom:2px}
 
@@ -147,7 +147,7 @@ button{cursor:pointer}
 /* ---------- 检索区 ---------- */
 .filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:20px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
 .f-group{display:flex;align-items:center;gap:8px}
-.f-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--t3);text-transform:uppercase;flex:none}
+.f-label{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;flex:none}
 .tagbar{display:flex;align-items:flex-start;gap:10px;margin:0 0 22px;flex-wrap:wrap}
 .tagbar > .f-label{padding-top:7px}
 .taglist{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
@@ -176,7 +176,7 @@ button{cursor:pointer}
 /* ---------- 字母分组 & 右侧字母导航 ---------- */
 .letter-groups{display:flex;flex-direction:column;gap:24px}
 .letter-sec{scroll-margin-top:14px}
-.letter-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--t2);font-weight:600}
+.letter-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--t2);font-weight:600}
 .letter-head i{flex:1;height:1px;background:var(--line)}
 .alpha-hit{animation:alphaHit 1.5s ease}
 @keyframes alphaHit{0%{box-shadow:0 0 0 2px rgba(10,132,255,.85),0 0 0 0 rgba(10,132,255,.35)}70%{box-shadow:0 0 0 2px rgba(10,132,255,.55),0 0 0 12px rgba(10,132,255,0)}100%{box-shadow:0 0 0 2px rgba(10,132,255,0),0 0 0 14px rgba(10,132,255,0)}}
@@ -208,7 +208,7 @@ button{cursor:pointer}
 .badge.status.drop{color:#c7c7cc;border-color:rgba(255,255,255,.24)}
 .badge.status.drop .bdot{background:#8e8e93}
 .card-body{display:flex;flex-direction:column;gap:8px;padding:13px 14px 14px;flex:1;min-width:0}
-.card-title{font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-title{font-family:var(--sans);font-size:17.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-alt{font-size:11.5px;line-height:1.4;color:var(--t3);margin:-4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
 .card-author{font-size:11px;line-height:1.4;color:var(--t3);margin:-3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-score{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:24px}
@@ -230,28 +230,40 @@ button{cursor:pointer}
 
 /* ---------- 列表视图 ---------- */
 .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
+.row{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--surface-hi)}
-.row-thumb{width:46px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:#27272a;position:relative;border:1px solid var(--line)}
+.row-thumb{width:60px;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#27272a;position:relative;border:1px solid var(--line)}
 .row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .row-thumb .cover-ph::before{inset:4px}
-.row-thumb .ph-char{font-size:20px}
+.row-thumb .ph-char{font-size:26px}
 .row-thumb .ph-note{display:none}
-.row-main{min-width:0;display:flex;flex-direction:column;gap:4px}
+.row-main{min-width:0;display:flex;flex-direction:column;gap:3px}
 .row-top{display:flex;align-items:center;gap:8px;min-width:0}
-.row-title{font-family:var(--serif);font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
+.row-title{font-family:var(--sans);font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
 .row-alt{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .rbadge{font-size:10px;padding:0 5px;height:18px;border-radius:4px;border:1px solid var(--line);color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
 .rbadge.watch{color:#ffc266;border-color:rgba(255,159,10,.4)}
 .rbadge.done{color:#7ee394;border-color:rgba(48,209,88,.35)}
 .rbadge.drop{color:var(--t2);border-color:var(--line)}
 .rbadge i{width:5px;height:5px;border-radius:50%;background:currentColor}
-.row-sub{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-review{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 列表模式：评分、资源按钮、追剧集数按钮排在名字与分类下方，左对齐并保留间距 */
-.row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:5px}
-.row-ep{font-size:11.5px;color:var(--t3);white-space:nowrap;margin-left:2px}
+/* 列表模式：右侧信息分上下两部分——上面是名称/作者与标签/角色/简介，下面是评分与资源、追剧进度与 +1 集，中间留出安全距离 */
+.row-line{display:flex;align-items:center;min-width:0}
+/* 栏目标题（作者/角色/简介）用黑体，与正文的常规字重区分开 */
+.row-line b{font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.02em;color:rgba(235,235,245,.52);margin-right:7px;flex:none;line-height:18px}
+.row-facts{flex-wrap:wrap;gap:4px 12px}
+.row-author{font-size:11.5px;color:var(--t3);white-space:nowrap}
+.row-taglist{display:inline-flex;flex-wrap:wrap;gap:5px}
+.row-taglist .mini-tag{height:18px;font-size:10px;padding:0 5px}
+.row-chars{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden}
+.row-chars span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 简介默认显示 4 行，超出省略，完整内容在详情里看；上下两部分只留空，不加横线 */
+.row-syn{font-size:11.5px;color:var(--t2);align-items:flex-start}
+.row-syn span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;line-height:1.6;min-width:0}
+.row-lower{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.row-progress{display:flex;align-items:center;gap:8px}
+.row-ep{font-size:10px;color:var(--t3);white-space:nowrap}
 .ep-watch-part[hidden]{display:none!important}
 .row-links{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 .row-score{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;white-space:nowrap}
@@ -260,7 +272,7 @@ button{cursor:pointer}
 /* ---------- 空状态 ---------- */
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 20px 78px;border:1px dashed var(--line-2);border-radius:12px;background:rgba(255,255,255,.02)}
 .empty-mark{width:52px;height:52px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--t2);margin-bottom:16px}
-.empty h3{font-family:var(--serif);font-size:21px;font-weight:700;margin:0 0 8px}
+.empty h3{font-family:var(--sans);font-size:21px;font-weight:700;margin:0 0 8px}
 .empty p{margin:0;max-width:360px;font-size:13px;line-height:1.7;color:var(--t2)}
 .empty-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;justify-content:center}
 .page-foot{margin-top:44px;font-size:11px;color:var(--t3);text-align:center;letter-spacing:.04em}
@@ -271,7 +283,7 @@ button{cursor:pointer}
 .dlg[open]{display:flex;flex-direction:column}
 .dlg-body{overflow-y:auto;padding:22px 24px;flex:1;min-height:0}
 .dlg-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 14px 24px;border-bottom:1px solid var(--line)}
-.dlg-title{font-family:var(--serif);font-size:19px;font-weight:700;margin:0}
+.dlg-title{font-family:var(--sans);font-size:19px;font-weight:700;margin:0}
 .dlg-close{width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--t2);display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex:none;padding:0}
 .dlg-close:hover{background:rgba(255,255,255,.09);color:var(--t1)}
 .dlg-detail{width:min(880px,calc(100vw - 28px))}
@@ -287,11 +299,11 @@ button{cursor:pointer}
 .detail-cover{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#27272a;border:1px solid var(--line-2)}
 .detail-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .detail-info{min-width:0;padding-right:4px}
-.detail-title{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.22;margin:0 0 12px;letter-spacing:-.01em;padding-right:26px}
+.detail-title{font-family:var(--sans);font-size:30px;font-weight:700;line-height:1.22;margin:0 0 12px;letter-spacing:-.01em;padding-right:26px}
 .detail-title.has-alt{margin-bottom:4px}
 .detail-alt{font-size:15.5px;line-height:1.45;color:#9a9aa2;margin:0 0 10px;padding-right:26px;word-break:break-word;letter-spacing:.01em}
 .detail-author{display:flex;align-items:baseline;gap:7px;font-size:12.5px;line-height:1.6;color:var(--t2);margin:0 0 10px}
-.detail-author b{font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:500;color:var(--t3);flex:none}
+.detail-author b{font-family:var(--sans);font-size:11px;letter-spacing:.06em;font-weight:600;color:var(--t3);flex:none}
 .detail-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tagchip.sm{height:23px;font-size:11px;padding:0 7px}
 .d-review{display:flex;gap:18px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);margin-top:14px}
@@ -301,7 +313,7 @@ button{cursor:pointer}
 .d-score.none{font-size:13px;color:var(--t3);padding-top:10px}
 .d-review-text{margin:0;font-size:13px;line-height:1.75;color:var(--t2);word-break:break-word}
 .d-sec{margin-top:18px}
-.d-sec h4{font-family:var(--mono);font-size:10px;letter-spacing:.16em;font-weight:500;color:var(--t3);margin:0 0 8px;text-transform:uppercase}
+.d-sec h4{font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;font-weight:600;color:var(--t3);margin:0 0 8px;text-transform:uppercase}
 .d-sec p{margin:0;font-size:13px;line-height:1.78;color:var(--t2);word-break:break-word}
 .char-list{display:flex;flex-wrap:wrap;gap:6px}
 .char-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;color:var(--t1)}
@@ -317,7 +329,7 @@ button{cursor:pointer}
 .link-chip input{height:20px;width:112px;padding:0 5px;border-radius:4px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--t1);font-family:var(--sans);font-size:12px;outline:none}
 .link-chip input:focus{border-color:rgba(10,132,255,.65)}
 .res-block{margin:0}
-.res-title{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--t3);margin:14px 0 7px}
+.res-title{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;font-weight:600;color:var(--t3);margin:14px 0 7px}
 .res-row{display:flex;flex-wrap:wrap;gap:8px}
 .res-pill{display:inline-flex;align-items:center;gap:9px;min-width:116px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.045);color:var(--t1);font-size:13px;text-decoration:none;transition:background .18s,border-color .18s}
 .res-pill:hover{background:rgba(255,255,255,.09);border-color:var(--line-3);color:#fff}
@@ -335,9 +347,9 @@ button{cursor:pointer}
 .d-actions{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .ep-panel{margin-top:14px;padding:13px 14px;border:1px solid rgba(255,159,10,.3);border-radius:10px;background:rgba(255,159,10,.055)}
 .ep-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.ep-head .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#ffb84d;text-transform:uppercase;display:block}
+.ep-head .lbl{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;font-weight:600;color:#ffb84d;text-transform:uppercase;display:block}
 .ep-label{font-size:12.5px;color:var(--t2)}
-.ep-label b{color:#ffc266;font-family:var(--mono);font-size:14px}
+.ep-label b{color:#ffc266;font-family:var(--sans);font-size:14px}
 .ep-line{display:flex;align-items:center;gap:12px}
 .ep-ctl{display:flex;align-items:center;gap:8px;flex:none}
 .ep-btn{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,159,10,.4);background:rgba(255,159,10,.12);color:#ffc266;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
@@ -429,7 +441,7 @@ button{cursor:pointer}
 
 /* ---------- 确认框 & Toast ---------- */
 .dlg-confirm .dlg-body{padding:22px 22px 18px;display:flex;flex-direction:column;gap:8px;overflow:visible}
-.cf-title{font-family:var(--serif);font-size:18px;font-weight:700;margin:0}
+.cf-title{font-family:var(--sans);font-size:18px;font-weight:700;margin:0}
 .cf-desc{margin:0;font-size:12.5px;line-height:1.7;color:var(--t2)}
 .cf-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,8px);z-index:200;display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:12.5px;color:var(--t1);opacity:0;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px)}
@@ -491,9 +503,10 @@ button{cursor:pointer}
   .dlg-head{padding:14px 12px 12px 18px}
   .dlg-foot{padding:12px 16px}
   .kbd-hint{display:none}
-  .row-review{display:none}
-  .row{padding:10px 12px;gap:10px}
+  .row{padding:11px 12px;gap:12px;grid-template-columns:54px minmax(0,1fr)}
+  .row-thumb{width:54px}
   .row-meta{gap:5px 8px}
+  .row-lower{margin-top:10px}
   .row-links .res-pill:nth-child(n+2), .row-links .res-more{display:none}
   .add-btn span{display:none}
   .add-btn{padding:0 10px}
@@ -1171,24 +1184,36 @@ async function fetchMetaTitle(url) {
   } catch (e) {} finally { clearTimeout(timer); }
   return '';
 }
-async function fetchSiteName(host, pageUrl) {
-  // 先读网站首页的标题（即站点名），避免把某一页的标题（如剧名）当成站点名
+async function fetchSiteName(host) {
+  // 只认网站首页的标题（即站点名）；首页读不到就放弃，绝不拿内页标题（如某部剧名）顶替
   let name = '';
   try { name = await fetchMetaTitle('https://' + host + '/'); } catch (e) {}
-  if (!name && pageUrl) { try { name = await fetchMetaTitle(pageUrl); } catch (e) {} }
+  if (/^(just a moment|attention required|access denied|404|not found|error|cloudflare)/i.test(name)) name = '';
   return name;
 }
 // 扫描记录：未手动命名的未收录链接，按域名解析一次站点名，写入记录的 linkAuto（随记录保存、同步）
 function autoNameLinks() {
-  // 旧版曾把自动解析结果写进 linkNames：迁出，重新按整站解析（手动点 ✎ 改过的记录不受影响）
   for (const r of db.records) {
-    if (r.linkNamesV2) continue;
-    r.linkNamesV2 = true;
-    if (r.linkNames && typeof r.linkNames === 'object') {
-      for (const u of (r.links || [])) {
-        let host = '';
-        try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
-        if (host && !LINK_SITES.some(s => s.test.test(host)) && r.linkNames[u]) delete r.linkNames[u];
+    // 旧版曾把自动解析结果写进 linkNames：迁出（手动点 ✎ 改过的会保留）
+    if (!r.linkNamesV2) {
+      r.linkNamesV2 = true;
+      if (r.linkNames && typeof r.linkNames === 'object') {
+        for (const u of (r.links || [])) {
+          let host = '';
+          try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
+          if (host && !LINK_SITES.some(s => s.test.test(host)) && r.linkNames[u]) delete r.linkNames[u];
+        }
+      }
+    }
+    // 上一版允许用内页标题兜底，可能把整站名字写歪：清掉自动结果，按「只读首页」重新解析
+    if (!r.linkAutoV2) {
+      r.linkAutoV2 = true;
+      if (r.linkAuto && typeof r.linkAuto === 'object') {
+        for (const u of (r.links || [])) {
+          let host = '';
+          try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
+          if (host && !LINK_SITES.some(s => s.test.test(host)) && r.linkAuto[host]) delete r.linkAuto[host];
+        }
       }
     }
   }
@@ -1210,7 +1235,7 @@ function autoNameLinks() {
     let changed = false;
     for (const [host, sampleUrl] of needHosts) {
       let name = '';
-      try { name = await fetchSiteName(host, sampleUrl); } catch (e) {}
+      try { name = await fetchSiteName(host); } catch (e) {}
       siteResolving.delete(host);
       if (!name) { siteMiss.add(host); continue; }
       for (const r of db.records) {
@@ -1388,22 +1413,30 @@ function recordRow(r) {
   const isTv = r.type === 'tv', watching = isTv && r.status === 'watching';
   const ep = r.episode || 0, total = r.totalEpisodes, maxed = watching && total && ep >= total;
   const tags = r.tags.map(tagById).filter(Boolean);
-  const sub = [
-    tags.map(t => t.name).join(' / '),
-    r.author ? '作者：' + r.author : '',
-    r.characters.length ? '角色：' + r.characters.slice(0, 3).join('、') : ''
-  ].filter(Boolean).join('　·　');
+  const st = tvStatus(r);
+  // 上：作者、标签一栏
+  const facts = (r.author || tags.length)
+    ? `<div class="row-line row-facts">${r.author ? `<span class="row-author">${esc(r.author)}</span>` : ''}${tags.length ? `<span class="row-taglist">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</span>` : ''}</div>`
+    : '';
+  // 上：角色一栏、简介一栏
+  const chars = r.characters.length
+    ? `<div class="row-line row-chars"><span>${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</span></div>`
+    : '';
+  const syn = r.synopsis ? `<div class="row-line row-syn"><span>${esc(r.synopsis)}</span></div>` : '';
+  // 下：评分 + 资源按钮一栏；看到第几集 + 加一集按钮一栏
+  const scoreRow = `<div class="row-line row-meta">
+        <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
+        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
+      </div>`;
+  let progRow = '';
+  if (watching) progRow = `<div class="row-line row-progress"><span class="row-ep">${total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`}</span><button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : ''}>+1 集</button></div>`;
+  else if (isTv && st === 'done' && total) progRow = `<div class="row-line row-progress"><span class="row-ep">共 ${total} 集</span></div>`;
   return `<div class="row" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="row-thumb">${coverHTML(r)}</div>
     <div class="row-main">
-      <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[tvStatus(r)]}"><i></i>${STATUS_LABEL[tvStatus(r)]}</span>` : `<span class="rbadge">书籍</span>`}</div>
-      ${r.review ? `<div class="row-review">${esc(r.review)}</div>` : ''}
-      ${sub ? `<div class="row-sub">${esc(sub)}</div>` : ''}
-      <div class="row-meta">
-        <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
-        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
-        ${watching ? `<span class="row-ep">${total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`}</span><button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : ''}>+1 集</button>` : (isTv && tvStatus(r) === 'done' && total ? `<span class="row-ep done">共 ${total} 集</span>` : '')}
-      </div>
+      <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[st]}"><i></i>${STATUS_LABEL[st]}</span>` : `<span class="rbadge">书籍</span>`}</div>
+      ${facts}${chars}${syn}
+      <div class="row-lower">${scoreRow}${progRow}</div>
     </div>
   </div>`;
 }
@@ -1926,6 +1959,7 @@ function saveEditor(e) {
     linkNames: (() => { const m = {}, links = (draft.links || []).filter(Boolean); links.forEach(u => { const v = draft.linkNames && draft.linkNames[u]; if (v && String(v).trim()) m[u] = String(v).trim().slice(0, 24); }); return m; })(),
     linkAuto: (() => { const m = {}, links = (draft.links || []).filter(Boolean); links.forEach(u => { try { const h = new URL(u).hostname.replace(/^www\./i, ''); if (draft.linkAuto && draft.linkAuto[h]) m[h] = String(draft.linkAuto[h]).trim().slice(0, 24); } catch (e) {} }); return m; })(),
     linkNamesV2: true,
+    linkAutoV2: true,
     score: draft.score > 0 ? clamp(draft.score, 0.1, 10) : null,
     review: $('#edReview').value.trim(),
     status: isTv ? (draft.status === 'dropped' ? 'dropped' : (watching ? 'watching' : 'done')) : null,
