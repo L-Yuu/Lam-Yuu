@@ -251,6 +251,9 @@ button{cursor:pointer}
 .row-review{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 列表模式：评分、资源按钮、追剧集数按钮排在名字与分类下方，左对齐并保留间距 */
 .row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:5px}
+.row-ep{font-family:var(--mono);font-size:11px;color:#ffb84d;white-space:nowrap;margin-left:4px}
+.row-ep.done{color:var(--t3)}
+.ep-watch-part[hidden]{display:none!important}
 .row-links{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 .row-score{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;white-space:nowrap}
 .row-score small{font-family:var(--mono);font-size:9.5px;color:var(--t3);font-weight:400;margin-left:2px}
@@ -672,12 +675,12 @@ button{cursor:pointer}
         </div>
 
         <div class="field" id="edEpRow">
-          <span class="lbl">剧集进度 <span class="lbl-hint">集数由你自己填写</span></span>
+          <span class="lbl" id="edEpLabel">剧集进度 <span class="lbl-hint">集数由你自己填写</span></span>
           <div class="ep-inputs">
-            <span>已看到第</span>
-            <input class="input ep-input" type="number" id="edEp" min="0" max="9999" step="1" value="1" inputmode="numeric" aria-label="已看到第几集">
-            <span>集</span>
-            <span class="ep-sep">/</span>
+            <span class="ep-watch-part">已看到第</span>
+            <input class="input ep-input ep-watch-part" type="number" id="edEp" min="0" max="9999" step="1" value="1" inputmode="numeric" aria-label="已看到第几集">
+            <span class="ep-watch-part">集</span>
+            <span class="ep-sep ep-watch-part">/</span>
             <span>共</span>
             <input class="input ep-input" type="number" id="edTotal" min="1" max="9999" step="1" inputmode="numeric" placeholder="—" aria-label="总集数（选填）">
             <span>集（选填）</span>
@@ -891,7 +894,7 @@ function normRec(r) {
     review: String(r.review || ''),
     status: isTv ? tvStatus(r) : null,
     episode: watching ? (Number.isFinite(+r.episode) ? clamp(Math.floor(+r.episode), 0, 9999) : 0) : null,
-    totalEpisodes: watching && Number.isFinite(+r.totalEpisodes) && +r.totalEpisodes > 0 ? clamp(Math.floor(+r.totalEpisodes), 1, 9999) : null,
+    totalEpisodes: Number.isFinite(+r.totalEpisodes) && +r.totalEpisodes > 0 ? clamp(Math.floor(+r.totalEpisodes), 1, 9999) : null,
     createdAt: +r.createdAt || Date.now(),
     updatedAt: +r.updatedAt || Date.now()
   };
@@ -928,7 +931,7 @@ function initStore() {
           tags: Array.isArray(d.tags) ? d.tags.map(normTag) : [],
           tomb: (d.tomb && d.tomb.records && d.tomb.tags) ? d.tomb : { records: {}, tags: {} }
         };
-        sanitizeTags();
+        if (sanitizeTags()) writeLocal();
         // 丢弃指向已不存在分类的引用
         const ids = new Set(db.tags.map(t => t.id));
         db.records.forEach(r => { r.tags = r.tags.filter(id => ids.has(id)); });
@@ -1027,6 +1030,47 @@ function sanitizeTags() {
       seen.add(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : null;
     }
   }
+  return normalizeTagColors();
+}
+// 为新分类挑颜色：不与祖先、同级重复（优先也不与其他分类重复）
+function pickTagColor(parentId, excludeId) {
+  const norm = c => String(c || '').toLowerCase();
+  const banned = new Set();
+  let p = parentId ? tagById(parentId) : null, g = 0;
+  while (p && g++ < 12) { banned.add(norm(p.color)); p = p.parentId ? tagById(p.parentId) : null; }
+  db.tags.forEach(t => { if (t.id !== excludeId && (t.parentId || null) === (parentId || null)) banned.add(norm(t.color)); });
+  const used = new Set(db.tags.filter(t => t.id !== excludeId).map(t => norm(t.color)));
+  let c = TAG_COLORS.find(x => !used.has(x.toLowerCase()) && !banned.has(x.toLowerCase()));
+  if (c) return c;
+  c = TAG_COLORS.find(x => !banned.has(x.toLowerCase()));
+  return c || TAG_COLORS[0];
+}
+// 修正已有分类配色：子分类颜色不和任何祖先重复，并尽量让所有分类各用一色
+function normalizeTagColors() {
+  const norm = c => String(c || '').toLowerCase();
+  let changed = false;
+  const order = [], seen = new Set();
+  const roots = db.tags.filter(t => !t.parentId || !db.tags.some(p => p.id === t.parentId));
+  const walk = (t, anc) => {
+    if (seen.has(t.id)) return;
+    seen.add(t.id); order.push({ t, anc });
+    db.tags.filter(c => c.parentId === t.id).forEach(c => walk(c, anc.concat([norm(t.color)])));
+  };
+  roots.forEach(r => walk(r, []));
+  db.tags.forEach(t => { if (!seen.has(t.id)) { seen.add(t.id); order.push({ t, anc: [] }); } });
+  const usedAll = new Set();
+  for (const { t, anc } of order) {
+    const color = t.color;
+    const valid = /^#[0-9a-f]{3,8}$/i.test(color || '');
+    const conflict = !valid || anc.includes(norm(color)) || usedAll.has(norm(color));
+    if (conflict) {
+      let pick = TAG_COLORS.find(x => !usedAll.has(x.toLowerCase()) && !anc.includes(x.toLowerCase()));
+      if (!pick) pick = TAG_COLORS.find(x => !anc.includes(x.toLowerCase())) || TAG_COLORS[0];
+      if (pick.toLowerCase() !== norm(color)) { t.color = pick; changed = true; }
+    }
+    usedAll.add(norm(t.color));
+  }
+  return changed;
 }
 
 /* ---------- 资源链接：自动识别站点，点击直达 ---------- */
@@ -1060,15 +1104,17 @@ function hashHue(s) {
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return `hsl(${h % 360} 62% 56%)`;
 }
-function linkInfo(url, names) {
+function linkInfo(url, names, autos) {
   let u = null;
   try { u = new URL(url); } catch (e) {}
-  if (!u) return { label: '链接', color: '#8e8e93', host: '', auto: '链接', custom: '' };
+  if (!u) return { label: '链接', color: '#8e8e93', host: '', auto: '链接', custom: '', siteAuto: '' };
   const host = u.hostname.replace(/^www\./i, '');
   const hit = LINK_SITES.find(s => s.test.test(host));
-  const auto = hit ? hit.label : siteLabel(host);
+  const fallback = hit ? hit.label : siteLabel(host);
+  // 显示优先级：手动改名 > 按整站自动解析到的站点名（同一网站所有页面共用） > 内置站名 / 域名简称
   const custom = names && names[url] ? String(names[url]).trim().slice(0, 24) : '';
-  return { label: custom || auto, color: hit ? hit.color : hashHue(host), host, auto, custom };
+  const siteAuto = autos && autos[host] ? String(autos[host]).trim().slice(0, 24) : '';
+  return { label: custom || siteAuto || fallback, color: hit ? hit.color : hashHue(host), host, auto: fallback, custom, siteAuto };
 }
 function normLinkUrl(raw) {
   let s = String(raw || '').trim();
@@ -1097,9 +1143,9 @@ function extractLinks(raw) {
   });
   return [...new Set(out)];
 }
-/* ---------- 未收录网站：联网读取网页标题作为站点名 ---------- */
-const siteResolving = new Set();
-const siteMiss = new Set();
+/* ---------- 未收录网站：按「网站」联网读取站点名（取网站首页标题，同一域名下所有页面共用） ---------- */
+const siteResolving = new Set(); // 正在解析的 host
+const siteMiss = new Set();      // 解析失败过的 host（本次打开内不再重试）
 function cleanSiteTitle(raw) {
   let t = String(raw || '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
@@ -1111,7 +1157,7 @@ function cleanSiteTitle(raw) {
   if (stripped) t = stripped;
   return t.slice(0, 24);
 }
-async function fetchSiteName(url) {
+async function fetchMetaTitle(url) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 9000);
   try {
@@ -1126,40 +1172,65 @@ async function fetchSiteName(url) {
   } catch (e) {} finally { clearTimeout(timer); }
   return '';
 }
-// 扫描所有未命名的未收录链接，依次读取站点名并写回记录（随记录保存、同步，只解析一次）
+async function fetchSiteName(host, pageUrl) {
+  // 先读网站首页的标题（即站点名），避免把某一页的标题（如剧名）当成站点名
+  let name = '';
+  try { name = await fetchMetaTitle('https://' + host + '/'); } catch (e) {}
+  if (!name && pageUrl) { try { name = await fetchMetaTitle(pageUrl); } catch (e) {} }
+  return name;
+}
+// 扫描记录：未手动命名的未收录链接，按域名解析一次站点名，写入记录的 linkAuto（随记录保存、同步）
 function autoNameLinks() {
-  const tasks = [];
+  // 旧版曾把自动解析结果写进 linkNames：迁出，重新按整站解析（手动点 ✎ 改过的记录不受影响）
+  for (const r of db.records) {
+    if (r.linkNamesV2) continue;
+    r.linkNamesV2 = true;
+    if (r.linkNames && typeof r.linkNames === 'object') {
+      for (const u of (r.links || [])) {
+        let host = '';
+        try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
+        if (host && !LINK_SITES.some(s => s.test.test(host)) && r.linkNames[u]) delete r.linkNames[u];
+      }
+    }
+  }
+  const needHosts = new Map(); // host -> 该域名下任一示例链接
   for (const r of db.records) {
     for (const u of (r.links || [])) {
-      if (r.linkNames && r.linkNames[u]) continue;
+      if (r.linkNames && r.linkNames[u]) continue; // 手动命名
       let host = '';
       try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
       if (!host || LINK_SITES.some(s => s.test.test(host))) continue;
-      if (siteResolving.has(u) || siteMiss.has(u)) continue;
-      siteResolving.add(u);
-      tasks.push(u);
+      if (r.linkAuto && r.linkAuto[host]) continue;
+      if (siteResolving.has(host) || siteMiss.has(host)) continue;
+      if (!needHosts.has(host)) needHosts.set(host, u);
     }
   }
-  if (!tasks.length) return;
+  if (!needHosts.size) return;
+  needHosts.forEach((_, host) => siteResolving.add(host));
   (async () => {
     let changed = false;
-    for (const u of tasks) {
+    for (const [host, sampleUrl] of needHosts) {
       let name = '';
-      try { name = await fetchSiteName(u); } catch (e) {}
-      siteResolving.delete(u);
-      if (!name) { siteMiss.add(u); continue; }
+      try { name = await fetchSiteName(host, sampleUrl); } catch (e) {}
+      siteResolving.delete(host);
+      if (!name) { siteMiss.add(host); continue; }
       for (const r of db.records) {
-        if ((r.links || []).includes(u)) {
-          if (!r.linkNames) r.linkNames = {};
-          if (!r.linkNames[u]) { r.linkNames[u] = name; changed = true; }
+        let touched = false;
+        for (const u of (r.links || [])) {
+          let h = '';
+          try { h = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
+          if (h !== host) continue;
+          if (!r.linkAuto) r.linkAuto = {};
+          if (r.linkAuto[host] !== name) { r.linkAuto[host] = name; touched = true; }
         }
+        if (touched) changed = true;
       }
     }
     if (changed && persist()) render();
   })();
 }
-function linkPillHTML(url, cls = '', names) {
-  const li = linkInfo(url, names);
+function linkPillHTML(url, cls = '', names, autos) {
+  const li = linkInfo(url, names, autos);
   return `<a class="res-pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(li.label + ' · ' + url)}"><i class="dot" style="background:${li.color}"></i><span class="res-name">${esc(li.label)}</span><svg class="res-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`;
 }
 
@@ -1229,9 +1300,9 @@ function getVisible() {
     if (tokens.length) {
       const tagNames = r.tags.map(id => { const t = tagById(id); return t ? tagPath(t) : ''; }).join(' ');
       const epText = r.type === 'tv'
-        ? (r.status === 'watching' ? `正在追 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : '已完结'))
+        ? (r.status === 'watching' ? `正在追 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : `已完结 共${r.totalEpisodes || ''}集 集数`))
         : '书籍 图书';
-      const linkText = (r.links || []).map(u => linkInfo(u, r.linkNames).label + ' ' + u).join(' ');
+      const linkText = (r.links || []).map(u => linkInfo(u, r.linkNames, r.linkAuto).label + ' ' + u).join(' ');
       const hay = [
         r.title, r.titleEn, r.author, r.synopsis, r.review, ...(r.characters || []), tagNames, linkText,
         r.type === 'tv' ? '电视剧 剧集 连续剧 导演 编剧 作者' : '书籍 书 图书 作者',
@@ -1295,6 +1366,8 @@ function recordCard(r) {
   if (watching) {
     scoreRow += `<span class="ep-tag">${total ? `${ep} / ${total} 集` : `第 ${ep} 集`}</span>` +
       `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : 'title="看完一集，点这里 +1"'}>+1 集</button>`;
+  } else if (isTv && st === 'done' && total) {
+    scoreRow += `<span class="ep-tag">共 ${total} 集</span>`;
   }
   return `<article class="card" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="cover">${coverHTML(r)}${badges}</div>
@@ -1306,7 +1379,7 @@ function recordCard(r) {
       ${watching && total ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, ep / total * 100)}%"></i></div>` : ''}
       <p class="card-review">${r.review ? esc(r.review) : '<span class="muted">还没有写评论</span>'}</p>
       ${r.characters.length ? `<div class="card-chars"><b>角色</b>${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</div>` : ''}
-      ${r.links && r.links.length ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
+      ${r.links && r.links.length ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
       ${tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : ''}
     </div>
   </article>`;
@@ -1329,8 +1402,8 @@ function recordRow(r) {
       ${sub ? `<div class="row-sub">${esc(sub)}</div>` : ''}
       <div class="row-meta">
         <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
-        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
-        ${watching ? `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled' : ''}>+1 集</button>` : ''}
+        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
+        ${watching ? `<span class="row-ep">${total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`}</span><button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : ''}>+1 集</button>` : (isTv && tvStatus(r) === 'done' && total ? `<span class="row-ep done">共 ${total} 集</span>` : '')}
       </div>
     </div>
   </div>`;
@@ -1593,8 +1666,8 @@ function renderDetail(r) {
         ${r.titleEn ? `<p class="detail-alt">${esc(r.titleEn)}</p>` : ''}
         ${r.author ? `<p class="detail-author"><b>作者</b><span>${esc(r.author)}</span></p>` : ''}
         <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选：${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
-        ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u, '', r.linkNames)).join('')}</div></div>` : ''}
-        ${watching ? epPanelHTML(r) : ''}
+        ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u, '', r.linkNames, r.linkAuto)).join('')}</div></div>` : ''}
+        ${watching ? epPanelHTML(r) : (isTv && r.status === 'done' && r.totalEpisodes ? `<div class="ep-panel"><div class="ep-head"><span class="lbl">剧集信息</span><span class="ep-label">共 <b>${r.totalEpisodes}</b> 集</span></div></div>` : '')}
         <div class="d-review">${scoreBlock}<p class="d-review-text">${r.review ? nl(r.review) : '<span class="muted">还没有写评论</span>'}</p></div>
         <div class="d-sec"><h4>简介</h4><p>${r.synopsis ? nl(r.synopsis) : '<span class="muted">暂无简介</span>'}</p></div>
         <div class="d-sec"><h4>角色名</h4>${r.characters.length ? `<div class="char-list">${r.characters.map(c => `<span class="char-chip">${esc(c)}</span>`).join('')}</div>` : '<p class="muted">未填写角色</p>'}</div>
@@ -1679,6 +1752,7 @@ function openEditor(id = null, cameFromDetail = false) {
     : { type: 'tv', status: 'done', title: '', titleEn: '', author: '', synopsis: '', cover: null, characters: [], tags: [], links: [], score: 0, review: '', episode: 1, totalEpisodes: null };
   if (!Array.isArray(draft.links)) draft.links = [];
   if (!draft.linkNames || typeof draft.linkNames !== 'object') draft.linkNames = {};
+  if (!draft.linkAuto || typeof draft.linkAuto !== 'object') draft.linkAuto = {};
   editingLinkIdx = null;
   if (draft.score == null) draft.score = 0;
   if (draft.type === 'tv' && !draft.status) draft.status = 'done';
@@ -1718,7 +1792,13 @@ function renderEditorState() {
   $$('#edTypeSeg button').forEach(b => b.classList.toggle('on', b.dataset.edType === draft.type));
   $('#edStatusField').hidden = !isTv;
   $$('#edStatusSeg button').forEach(b => b.classList.toggle('on', b.dataset.edStatus === (draft.status || 'done')));
-  $('#edEpRow').hidden = !watching;
+  const doneTv = isTv && (draft.status || 'done') === 'done';
+  $('#edEpRow').hidden = !(watching || doneTv);
+  $$('#edEpRow .ep-watch-part').forEach(el => { el.hidden = !watching; });
+  const epLbl = $('#edEpLabel');
+  if (epLbl) epLbl.innerHTML = watching
+    ? '剧集进度 <span class="lbl-hint">集数由你自己填写</span>'
+    : '总集数 <span class="lbl-hint">这部剧一共多少集（选填）</span>';
 
   const has = !!draft.cover;
   $('#coverPreview').innerHTML = has ? `<img src="${draft.cover}" alt="封面预览">` : '';
@@ -1733,7 +1813,7 @@ function renderEditorState() {
   $('#charChips').innerHTML = draft.characters.map((c, i) => `<span class="char-chip">${esc(c)}<button type="button" data-action="ed-char-remove" data-i="${i}" aria-label="移除 ${esc(c)}">×</button></span>`).join('');
 
   $('#linkChips').innerHTML = (draft.links || []).map((u, i) => {
-    const li = linkInfo(u, draft.linkNames);
+    const li = linkInfo(u, draft.linkNames, draft.linkAuto);
     if (editingLinkIdx === i) {
       return `<span class="link-chip editing" title="${esc(u)}"><i class="dot" style="background:${li.color}"></i><input id="linkNameInput" type="text" maxlength="24" value="${esc((draft.linkNames && draft.linkNames[u]) || '')}" placeholder="${esc(li.auto || '显示名')}" aria-label="链接显示名"><button type="button" data-action="ed-link-name-ok" data-i="${i}" aria-label="确定" title="确定">✓</button><button type="button" data-action="ed-link-name-cancel" aria-label="取消" title="取消">×</button></span>`;
     }
@@ -1792,7 +1872,7 @@ function addTagFromEditorInput() {
   if (!tag) {
     if (name.length > 16) { showToast('分类名最多 16 个字'); return; }
     const snap = JSON.stringify(db);
-    tag = { id: uid('t'), name, parentId: null, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() };
+    tag = { id: uid('t'), name, parentId: null, color: pickTagColor(null), updatedAt: Date.now() };
     db.tags.push(tag);
     if (!persist()) { db = JSON.parse(snap); return; }
     render();
@@ -1817,6 +1897,7 @@ function saveEditor(e) {
 
   const isTv = draft.type === 'tv';
   const watching = isTv && draft.status === 'watching';
+  const doneTv = isTv && (draft.status || 'done') === 'done';
   let ep = null, total = null;
   if (watching) {
     ep = clamp(parseInt($('#edEp').value, 10) || 0, 0, 9999);
@@ -1824,6 +1905,11 @@ function saveEditor(e) {
     total = (!isNaN(t) && t > 0) ? clamp(t, 1, 9999) : null;
     if (total != null && ep > total) { $('#errEp').hidden = false; ok = false; }
     else $('#errEp').hidden = true;
+  } else if (doneTv) {
+    // 已完结：只记录总集数
+    const t = parseInt($('#edTotal').value, 10);
+    total = (!isNaN(t) && t > 0) ? clamp(t, 1, 9999) : null;
+    $('#errEp').hidden = true;
   }
   if (!ok) return;
 
@@ -1839,11 +1925,13 @@ function saveEditor(e) {
     tags: draft.tags.filter(id => db.tags.some(t => t.id === id)),
     links: (draft.links || []).filter(Boolean),
     linkNames: (() => { const m = {}, links = (draft.links || []).filter(Boolean); links.forEach(u => { const v = draft.linkNames && draft.linkNames[u]; if (v && String(v).trim()) m[u] = String(v).trim().slice(0, 24); }); return m; })(),
+    linkAuto: (() => { const m = {}, links = (draft.links || []).filter(Boolean); links.forEach(u => { try { const h = new URL(u).hostname.replace(/^www\./i, ''); if (draft.linkAuto && draft.linkAuto[h]) m[h] = String(draft.linkAuto[h]).trim().slice(0, 24); } catch (e) {} }); return m; })(),
+    linkNamesV2: true,
     score: draft.score > 0 ? clamp(draft.score, 0.1, 10) : null,
     review: $('#edReview').value.trim(),
     status: isTv ? (draft.status === 'dropped' ? 'dropped' : (watching ? 'watching' : 'done')) : null,
     episode: watching ? ep : null,
-    totalEpisodes: watching ? total : null,
+    totalEpisodes: isTv ? total : null,
     updatedAt: now
   };
 
@@ -1929,8 +2017,18 @@ function openTagManager() {
 }
 function cycleTagColor(id) {
   const t = tagById(id); if (!t) return;
+  const norm = c => String(c || '').toLowerCase();
+  // 换色时跳过祖先、同级已在用的颜色（优先也避开其他分类用过的颜色）
+  const banned = new Set();
+  let p = t.parentId ? tagById(t.parentId) : null, g = 0;
+  while (p && g++ < 12) { banned.add(norm(p.color)); p = p.parentId ? tagById(p.parentId) : null; }
+  db.tags.forEach(x => { if (x.id !== id && (x.parentId || null) === (t.parentId || null)) banned.add(norm(x.color)); });
+  const used = new Set(db.tags.filter(x => x.id !== id).map(x => norm(x.color)));
   const i = TAG_COLORS.indexOf(t.color);
-  t.color = TAG_COLORS[(i + 1) % TAG_COLORS.length];
+  let pick = null;
+  for (let step = 1; step <= TAG_COLORS.length; step++) { const c = TAG_COLORS[(i + step + TAG_COLORS.length) % TAG_COLORS.length]; if (!banned.has(c.toLowerCase()) && !used.has(c.toLowerCase())) { pick = c; break; } }
+  if (!pick) for (let step = 1; step <= TAG_COLORS.length; step++) { const c = TAG_COLORS[(i + step + TAG_COLORS.length) % TAG_COLORS.length]; if (!banned.has(c.toLowerCase())) { pick = c; break; } }
+  t.color = pick || TAG_COLORS[(i + 1) % TAG_COLORS.length];
   t.updatedAt = Date.now();
   if (!persist()) return;
   render(); renderTagManager();
@@ -1957,6 +2055,13 @@ function setTagParent(id, parentId) {
   if ((t.parentId || null) === parentId) return;
   const snap = JSON.stringify(db);
   t.parentId = parentId;
+  // 换到新位置后，如果颜色和父级/新同级撞了，自动换一个不冲突的颜色
+  const norm = c => String(c || '').toLowerCase();
+  const banned = new Set();
+  let p = parentId ? tagById(parentId) : null, g = 0;
+  while (p && g++ < 12) { banned.add(norm(p.color)); p = p.parentId ? tagById(p.parentId) : null; }
+  db.tags.forEach(x => { if (x.id !== t.id && (x.parentId || null) === parentId) banned.add(norm(x.color)); });
+  if (banned.has(norm(t.color))) t.color = pickTagColor(parentId, t.id);
   t.updatedAt = Date.now();
   if (!persist()) { db = JSON.parse(snap); return; }
   render(); renderTagManager();
@@ -1973,7 +2078,7 @@ function addTagFromManager() {
     showToast(`${pid ? `「${tagById(pid).name}」下` : ''}已有同名分类「${name}」`); return;
   }
   const snap = JSON.stringify(db);
-  db.tags.push({ id: uid('t'), name, parentId: pid, color: TAG_COLORS[db.tags.length % TAG_COLORS.length], updatedAt: Date.now() });
+  db.tags.push({ id: uid('t'), name, parentId: pid, color: pickTagColor(pid), updatedAt: Date.now() });
   if (!persist()) { db = JSON.parse(snap); return; }
   inp.value = '';
   render(); renderTagManager();
