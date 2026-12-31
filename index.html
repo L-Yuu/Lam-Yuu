@@ -125,6 +125,9 @@ button{cursor:pointer}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn-primary{background:rgba(10,132,255,.16);border-color:rgba(10,132,255,.5);color:var(--blue-t)}
 .btn-primary:hover{background:rgba(10,132,255,.24);border-color:rgba(10,132,255,.72);color:#8cc8ff}
+/* 「+ 添加记录」文字用小红书 @ 提及的那种蓝 */
+.btn-primary.add-btn{color:#6ba3ff;background:rgba(107,163,255,.11);border-color:rgba(107,163,255,.36)}
+.btn-primary.add-btn:hover{color:#99beff;background:rgba(107,163,255,.2);border-color:rgba(107,163,255,.58)}
 .btn-danger{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.38);color:var(--red-t)}
 .btn-danger:hover{background:rgba(255,69,58,.18);border-color:rgba(255,69,58,.6)}
 .btn-ghost{background:transparent;border-color:transparent;color:var(--t2)}
@@ -172,6 +175,13 @@ button{cursor:pointer}
 .tagchip.tagroot.on{background:transparent;border-color:transparent;color:#9ecbff}
 .tagchip.tagroot .tc{font-family:var(--mono);font-size:10px;color:var(--t3)}
 .tagchip.tagroot.on .tc,.tagchip.tagroot.on .tcaret{color:rgba(158,203,255,.75)}
+/* 页面内的子分类 / 分类标签：与圆点同色的极低透明度底色与描边（侧栏导航不变） */
+.tagchip.sub:not(.on){background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
+.tagchip.sub:not(.on):hover{background:color-mix(in srgb,var(--tc,#fff) 20%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 32%,transparent);color:var(--t1)}
+.tagchip.sm:not(.on){background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
+.tagchip.sm:not(.on):hover{background:color-mix(in srgb,var(--tc,#fff) 20%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 32%,transparent);color:var(--t1)}
+/* 内容区分类标签不显示圆点（侧栏导航不变） */
+.tagchip.sub .dot,.tagchip.sm .dot,.mini-tag i{display:none}
 
 /* ---------- 字母分组 & 右侧字母导航 ---------- */
 .letter-groups{display:flex;flex-direction:column;gap:24px}
@@ -199,7 +209,7 @@ button{cursor:pointer}
 .ph-note{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.34)}
 .cover-badges{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
 .badge{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border-radius:5px;font-size:10.5px;font-weight:500;letter-spacing:.02em;background:rgba(20,20,22,.74);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--t1);white-space:nowrap}
-.badge .bdot{width:6px;height:6px;border-radius:50%;flex:none}
+.badge.status .bdot{width:6px;height:6px;border-radius:50%;flex:none}
 .badge.type{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:rgba(255,255,255,.8)}
 .badge.status.watch{color:#ffc266;border-color:rgba(255,159,10,.42)}
 .badge.status.watch .bdot{background:var(--orange)}
@@ -207,12 +217,16 @@ button{cursor:pointer}
 .badge.status.done .bdot{background:var(--green)}
 .badge.status.drop{color:#c7c7cc;border-color:rgba(255,255,255,.24)}
 .badge.status.drop .bdot{background:#8e8e93}
+/* 网格模式封面右上角的状态徽章：无背景、无圆点，保留彩色边框和文字阴影 */
+.cover-badges .badge.status{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* 网格卡片封面上的状态/类型徽章：不要背景色，只保留描边和文字 */
+.cover-badges .badge{background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 2px rgba(0,0,0,.55);height:auto;padding:0;line-height:1.2;align-items:center}
 .card-body{display:flex;flex-direction:column;gap:10px;padding:13px 14px 14px;flex:1;min-width:0}
 .card-upper{display:flex;flex-direction:column;gap:6px;min-width:0}
 .card-lower{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .card-prog{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .card-prog .ep-tag{margin-left:0}
-.card-title{font-family:var(--sans);font-size:17.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-title{font-family:var(--sans);font-size:18.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-alt{font-size:11.5px;line-height:1.4;color:var(--t3);margin:-3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
 .card-facts{font-size:11.5px;line-height:1.5;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-score{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:24px}
@@ -220,35 +234,36 @@ button{cursor:pointer}
 .score-max{font-family:var(--mono);font-size:10px;color:var(--t3)}
 .score-none{font-size:11.5px;color:var(--t3)}
 .ep-tag{margin-left:auto;font-family:var(--mono);font-size:11px;color:#ffb84d;white-space:nowrap}
-.ep-plus{height:16px;padding:0 4px;border-radius:3px;border:1px solid rgba(10,132,255,.4);background:rgba(10,132,255,.12);color:#9ecbff;font-size:9px;line-height:1;font-family:var(--sans);flex:none;transition:background .18s,border-color .18s;white-space:nowrap}
-.ep-plus:hover{background:rgba(10,132,255,.24);border-color:rgba(10,132,255,.68);color:#c6e0ff}
+.ep-plus{height:16px;padding:0 4px;border-radius:3px;border:1px solid rgba(107,163,255,.36);background:rgba(107,163,255,.11);color:#6ba3ff;font-size:9px;line-height:1;font-family:var(--sans);flex:none;transition:background .18s,border-color .18s;white-space:nowrap}
+.ep-plus:hover{background:rgba(107,163,255,.2);border-color:rgba(107,163,255,.58);color:#99beff}
 .ep-plus:disabled{opacity:.35;cursor:default}
 .progress{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .progress i{display:block;height:100%;background:var(--orange);border-radius:2px}
 .card-tags{display:flex;flex-wrap:wrap;gap:5px}
 .mini-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--t2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;height:20px;padding:0 6px}
 .mini-tag i{width:5px;height:5px;border-radius:50%}
+.mini-tag{background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
 
 /* ---------- 列表视图 ---------- */
 .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:stretch;padding:18px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:stretch;padding:18px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--surface-hi)}
-.row-thumb{width:150px;height:190px;aspect-ratio:auto;align-self:start;border-radius:8px;overflow:hidden;background:#27272a;position:relative;border:1px solid var(--line)}
+.row-thumb{width:120px;height:180px;aspect-ratio:auto;align-self:start;border-radius:8px;overflow:hidden;background:#27272a;position:relative;border:1px solid var(--line)}
 .row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .row-thumb .cover-ph::before{inset:4px}
-.row-thumb .ph-char{font-size:56px}
+.row-thumb .ph-char{font-size:44px}
 .row-thumb .ph-note{display:none}
 .row-main{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .row-upper{display:flex;flex-direction:column;gap:3px;min-width:0}
 .row-top{display:flex;align-items:center;gap:8px;min-width:0}
-.row-title{font-family:var(--sans);font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
+.row-title{font-family:var(--sans);font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
 .row-alt{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.rbadge{font-size:10px;padding:0 5px;height:18px;border-radius:4px;border:1px solid var(--line);color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
-.rbadge.watch{color:#ffc266;border-color:rgba(255,159,10,.4)}
-.rbadge.done{color:#7ee394;border-color:rgba(48,209,88,.35)}
-.rbadge.drop{color:var(--t2);border-color:var(--line)}
-.rbadge i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.rbadge{align-self:flex-start;font-size:8px;line-height:1;margin-top:3px;margin-left:-4px;padding:3px;border-radius:3px;border:1px solid transparent;color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.rbadge.watch{color:#ffc266;background:rgba(255,159,10,.16)}
+.rbadge.done{color:#7ee394;background:rgba(48,209,88,.15)}
+.rbadge.drop{color:var(--t2);background:rgba(142,142,147,.22)}
+
 /* 列表模式：右侧信息分上下两部分——上面是名称/作者与标签/角色/简介，下面是评分与资源、追剧进度与 +1 集，中间留出安全距离 */
 .row-line{display:flex;align-items:center;min-width:0}
 /* 栏目标题（作者/角色/简介）用黑体，与正文的常规字重区分开 */
@@ -505,9 +520,9 @@ button{cursor:pointer}
   .dlg-head{padding:14px 12px 12px 18px}
   .dlg-foot{padding:12px 16px}
   .kbd-hint{display:none}
-  .row{padding:12px 12px;gap:14px;grid-template-columns:126px minmax(0,1fr)}
-  .row-thumb{width:126px;height:160px;aspect-ratio:auto}
-  .row-thumb .ph-char{font-size:48px}
+  .row{padding:12px 12px;gap:14px;grid-template-columns:120px minmax(0,1fr)}
+  .row-thumb{width:120px;height:180px;aspect-ratio:auto}
+  .row-thumb .ph-char{font-size:44px}
   .row-meta{gap:5px 8px}
   .row-main{gap:12px}
   .row-links .res-pill:nth-child(n+2), .row-links .res-more{display:none}
@@ -636,7 +651,7 @@ button{cursor:pointer}
             <span class="lbl">状态</span>
             <div class="seg" id="edStatusSeg" role="group" aria-label="追剧状态">
               <button type="button" data-action="ed-status" data-ed-status="done">已完结</button>
-              <button type="button" data-action="ed-status" data-ed-status="watching">正在追</button>
+              <button type="button" data-action="ed-status" data-ed-status="watching">更新中</button>
               <button type="button" data-action="ed-status" data-ed-status="dropped">弃置</button>
             </div>
           </div>
@@ -887,7 +902,7 @@ function normTag(t) {
     updatedAt: +t.updatedAt || 0
   };
 }
-const STATUS_LABEL = { done: '已完结', watching: '正在追', dropped: '弃置' };
+const STATUS_LABEL = { done: '已完结', watching: '更新中', dropped: '弃置' };
 const STATUS_CLS = { done: 'done', watching: 'watch', dropped: 'drop' };
 const tvStatus = r => (r && STATUS_LABEL[r.status]) ? r.status : 'done';
 function normRec(r) {
@@ -1327,7 +1342,7 @@ function getVisible() {
     if (tokens.length) {
       const tagNames = r.tags.map(id => { const t = tagById(id); return t ? tagPath(t) : ''; }).join(' ');
       const epText = r.type === 'tv'
-        ? (r.status === 'watching' ? `正在追 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : `已完结 共${r.totalEpisodes || ''}集 集数`))
+        ? (r.status === 'watching' ? `更新中 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : `已完结 共${r.totalEpisodes || ''}集 集数`))
         : '书籍 图书';
       const linkText = (r.links || []).map(u => linkInfo(u, r.linkNames, r.linkAuto).label + ' ' + u).join(' ');
       const hay = [
@@ -1407,7 +1422,7 @@ function recordCard(r) {
   const links = r.links && r.links.length
     ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>`
     : '';
-  const tagRow = tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : '';
+  const tagRow = tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag" style="--tc:${t.color}"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : '';
   const lower = progRow + links + tagRow;
   return `<article class="card" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="cover">${coverHTML(r)}${badges}</div>
@@ -1430,18 +1445,18 @@ function recordRow(r) {
   const st = tvStatus(r);
   // 上：作者、标签一栏
   const facts = (r.author || tags.length)
-    ? `<div class="row-line row-facts">${r.author ? `<span class="row-author">${esc(r.author)}</span>` : ''}${tags.length ? `<span class="row-taglist">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</span>` : ''}</div>`
+    ? `<div class="row-line row-facts">${r.author ? `<span class="row-author">${esc(r.author)}</span>` : ''}${tags.length ? `<span class="row-taglist">${tags.map(t => `<span class="mini-tag" style="--tc:${t.color}"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</span>` : ''}</div>`
     : '';
   // 上：角色一栏、简介一栏
   const chars = r.characters.length
     ? `<div class="row-line row-chars"><span>${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</span></div>`
     : '';
   const syn = r.synopsis ? `<div class="row-line row-syn"><span>${esc(r.synopsis)}</span></div>` : '';
-  // 下：评分 + 资源按钮一栏；看到第几集 + 加一集按钮一栏
-  const scoreRow = `<div class="row-line row-meta">
-        <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
-        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
-      </div>`;
+  // 下：评分一栏；资源按钮一栏；看到第几集 + 加一集按钮一栏
+  const scoreRow = `<div class="row-line row-meta"><div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div></div>`;
+  const linksRow = r.links && r.links.length
+    ? `<div class="row-line row-links-line"><div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div></div>`
+    : '';
   let progRow = '';
   if (watching) progRow = `<div class="row-line row-progress"><span class="row-ep">${total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`}</span><button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : ''}>+1 集</button></div>`;
   else if (isTv && st === 'done' && total) progRow = `<div class="row-line row-progress"><span class="row-ep">共 ${total} 集</span></div>`;
@@ -1449,10 +1464,10 @@ function recordRow(r) {
     <div class="row-thumb">${coverHTML(r)}</div>
     <div class="row-main">
       <div class="row-upper">
-        <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[st]}"><i></i>${STATUS_LABEL[st]}</span>` : `<span class="rbadge">书籍</span>`}</div>
+        <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[st]}">${STATUS_LABEL[st]}</span>` : `<span class="rbadge">书籍</span>`}</div>
         ${facts}${chars}${syn}
       </div>
-      <div class="row-lower">${scoreRow}${progRow}</div>
+      <div class="row-lower">${scoreRow}${linksRow}${progRow}</div>
     </div>
   </div>`;
 }
@@ -1552,7 +1567,7 @@ function renderSidebar() {
     { key: 'all', label: '全部记录', svg: ic.stack },
     { key: 'tv', label: '电视剧', svg: ic.tv },
     { key: 'book', label: '书籍', svg: ic.book },
-    { key: 'watching', label: '正在追', svg: ic.play },
+    { key: 'watching', label: '更新中', svg: ic.play },
     { key: 'dropped', label: '弃置', svg: ic.stop }
   ];
   $('#sideNav').innerHTML = items.map(it => `<button type="button" class="side-item ${active(it.key) ? 'on' : ''}" data-action="nav" data-nav="${it.key}">${it.svg}<span class="side-item-label">${it.label}</span>${it.key === 'watching' && counts.watching ? '<span class="side-live" aria-hidden="true"></span>' : ''}${it.key === 'dropped' && counts.dropped ? '<span class="side-live drop" aria-hidden="true"></span>' : ''}<span class="side-count">${counts[it.key]}</span></button>`).join('');
@@ -1574,7 +1589,7 @@ function renderHead(list) {
   let title = '全部记录', eyebrow = 'LIBRARY';
   if (tag) { title = tag.name; eyebrow = 'CATEGORY'; }
   else if (state.type === 'book') { title = '书籍'; eyebrow = 'BOOKS'; }
-  else if (state.type === 'tv' && state.status === 'watching') { title = '正在追'; eyebrow = 'WATCHING'; }
+  else if (state.type === 'tv' && state.status === 'watching') { title = '更新中'; eyebrow = 'WATCHING'; }
   else if (state.type === 'tv' && state.status === 'dropped') { title = '弃置'; eyebrow = 'DROPPED'; }
   else if (state.type === 'tv') { title = '电视剧'; eyebrow = 'SERIES'; }
   $('#pageTitle').textContent = title;
@@ -1595,7 +1610,7 @@ function renderFilterbar() {
   let h = '';
   if (state.type !== 'book') {
     h += `<div class="f-group"><span class="f-label">状态</span><div class="seg" id="statusSeg" role="group" aria-label="按状态筛选">
-      ${[['all', '全部'], ['done', '已完结'], ['watching', '正在追'], ['dropped', '弃置']].map(([v, l]) => `<button type="button" data-action="set-status" data-v="${v}" class="${state.status === v ? 'on' : ''}">${l}</button>`).join('')}
+      ${[['all', '全部'], ['done', '已完结'], ['watching', '更新中'], ['dropped', '弃置']].map(([v, l]) => `<button type="button" data-action="set-status" data-v="${v}" class="${state.status === v ? 'on' : ''}">${l}</button>`).join('')}
     </div></div>`;
   }
   const scoreOpts = [['all', '不限评分'], ['9', '9 分及以上'], ['8', '8 分及以上'], ['7', '7 分及以上'], ['unrated', '未评分']];
@@ -1614,7 +1629,7 @@ function tagChipHTML(t, depth, hasKids, open) {
   const on = state.tag === t.id;
   const caret = hasKids ? `<span class="tcaret">${open ? '▾' : '▸'}</span>` : '';
   const dot = depth ? `<i class="dot" style="background:${t.color}"></i>` : '';
-  return `<button type="button" class="tagchip ${depth ? 'sub' : 'tagroot'} ${on ? 'on' : ''} ${hasKids ? 'has-kids' : ''}" data-action="tag" data-tag="${t.id}" aria-pressed="${on}"${hasKids ? ` aria-expanded="${!!open}"` : ''} title="${esc(tagPath(t))}">${caret}${dot}${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`;
+  return `<button type="button" class="tagchip ${depth ? 'sub' : 'tagroot'} ${on ? 'on' : ''} ${hasKids ? 'has-kids' : ''}" style="--tc:${t.color}" data-action="tag" data-tag="${t.id}" aria-pressed="${on}"${hasKids ? ` aria-expanded="${!!open}"` : ''} title="${esc(tagPath(t))}">${caret}${dot}${esc(t.name)}<span class="tc">${countTagDeep(t.id)}</span></button>`;
 }
 // 子分类分支：每个子分类独占一行，前缀 └ 并逐级缩进；有下级的子分类展开后，其下级紧跟在下方继续缩进
 function tagBranchHTML(t, depth) {
@@ -1713,7 +1728,7 @@ function renderDetail(r) {
         <h2 class="detail-title ${r.titleEn ? 'has-alt' : ''}">${esc(r.title)}</h2>
         ${r.titleEn ? `<p class="detail-alt">${esc(r.titleEn)}</p>` : ''}
         ${r.author ? `<p class="detail-author"><b>作者</b><span>${esc(r.author)}</span></p>` : ''}
-        <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选：${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
+        <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" style="--tc:${t.color}" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选：${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
         ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u, '', r.linkNames, r.linkAuto)).join('')}</div></div>` : ''}
         ${watching ? epPanelHTML(r) : (isTv && r.status === 'done' && r.totalEpisodes ? `<div class="ep-panel"><div class="ep-head"><span class="lbl">剧集信息</span><span class="ep-label">共 <b>${r.totalEpisodes}</b> 集</span></div></div>` : '')}
         <div class="d-review">${scoreBlock}<p class="d-review-text">${r.review ? nl(r.review) : '<span class="muted">还没有写评论</span>'}</p></div>
