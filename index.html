@@ -176,6 +176,7 @@ button{cursor:pointer}
 .tagchip.tagroot .tc{font-family:var(--mono);font-size:10px;color:var(--t3)}
 .tagchip.tagroot.on .tc,.tagchip.tagroot.on .tcaret{color:rgba(158,203,255,.75)}
 /* 页面内的子分类 / 分类标签：与圆点同色的极低透明度底色与描边（侧栏导航不变） */
+.tagchip.sub{height:20px;padding:0 5px;gap:4px;font-size:10.5px}
 .tagchip.sub:not(.on){background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
 .tagchip.sub:not(.on):hover{background:color-mix(in srgb,var(--tc,#fff) 20%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 32%,transparent);color:var(--t1)}
 .tagchip.sm:not(.on){background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
@@ -226,6 +227,13 @@ button{cursor:pointer}
 .card-lower{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .card-prog{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .card-prog .ep-tag{margin-left:0}
+.card-head{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.card-head .card-title{flex:1;min-width:0}
+/* 网格卡片标题右侧的状态：圆点+彩色文字，无底色无边框，顶部与标题视觉顶部对齐 */
+.card-status{display:inline-flex;align-items:center;font-size:8px;font-weight:400;line-height:1;margin-top:3px;padding:3px;border-radius:3px;flex:none;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card-status.watch{color:#ffc266;background:rgba(255,159,10,.16)}
+.card-status.done{color:#7ee394;background:rgba(48,209,88,.15)}
+.card-status.drop{color:var(--t2);background:rgba(142,142,147,.22)}
 .card-title{font-family:var(--sans);font-size:18.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-alt{font-size:11.5px;line-height:1.4;color:var(--t3);margin:-3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
 .card-facts{font-size:11.5px;line-height:1.5;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -240,7 +248,7 @@ button{cursor:pointer}
 .progress{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
 .progress i{display:block;height:100%;background:var(--orange);border-radius:2px}
 .card-tags{display:flex;flex-wrap:wrap;gap:5px}
-.mini-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--t2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;height:20px;padding:0 6px}
+.mini-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--t2);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:5px;height:18px;padding:0 4px;font-size:9.5px}
 .mini-tag i{width:5px;height:5px;border-radius:50%}
 .mini-tag{background:color-mix(in srgb,var(--tc,#fff) 8%,transparent);border-color:color-mix(in srgb,var(--tc,#fff) 22%,transparent)}
 
@@ -257,9 +265,9 @@ button{cursor:pointer}
 .row-main{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .row-upper{display:flex;flex-direction:column;gap:3px;min-width:0}
 .row-top{display:flex;align-items:center;gap:8px;min-width:0}
-.row-title{font-family:var(--sans);font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
+.row-title{font-family:var(--sans);font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;min-width:0}
 .row-alt{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.rbadge{align-self:flex-start;font-size:8px;line-height:1;margin-top:3px;margin-left:-4px;padding:3px;border-radius:3px;border:1px solid transparent;color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.rbadge{align-self:flex-start;font-size:8px;line-height:1;margin-top:3px;margin-left:0;padding:3px;border-radius:3px;border:1px solid transparent;color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .rbadge.watch{color:#ffc266;background:rgba(255,159,10,.16)}
 .rbadge.done{color:#7ee394;background:rgba(48,209,88,.15)}
 .rbadge.drop{color:var(--t2);background:rgba(142,142,147,.22)}
@@ -271,7 +279,7 @@ button{cursor:pointer}
 .row-facts{flex-wrap:wrap;gap:4px 12px}
 .row-author{font-size:11.5px;color:var(--t3);white-space:nowrap}
 .row-taglist{display:inline-flex;flex-wrap:wrap;gap:5px}
-.row-taglist .mini-tag{height:18px;font-size:10px;padding:0 5px}
+.row-taglist .mini-tag{height:16px;font-size:9px;padding:0 4px}
 .row-chars{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden}
 .row-chars span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 简介默认显示 4 行，超出省略，完整内容在详情里看；上下两部分只留空，不加横线 */
@@ -322,7 +330,7 @@ button{cursor:pointer}
 .detail-author{display:flex;align-items:baseline;gap:7px;font-size:12.5px;line-height:1.6;color:var(--t2);margin:0 0 10px}
 .detail-author b{font-family:var(--sans);font-size:11px;letter-spacing:.06em;font-weight:600;color:var(--t3);flex:none}
 .detail-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tagchip.sm{height:23px;font-size:11px;padding:0 7px}
+.tagchip.sm{height:21px;font-size:10px;padding:0 5px}
 .d-review{display:flex;gap:18px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.035);margin-top:14px}
 .d-score{flex:none;display:flex;align-items:baseline;gap:4px;min-width:74px}
 .d-score-num{font-family:var(--serif);font-size:38px;font-weight:700;line-height:1;color:#f5f5f7}
@@ -1401,7 +1409,6 @@ function recordCard(r) {
   const ep = r.episode || 0, total = r.totalEpisodes;
   const maxed = watching && total && ep >= total;
   const st = tvStatus(r);
-  const badges = `<div class="cover-badges"><span class="badge type">${isTv ? '剧集' : '书籍'}</span>${isTv ? `<span class="badge status ${STATUS_CLS[st]}"><i class="bdot"></i>${STATUS_LABEL[st]}</span>` : ''}</div>`;
   // 上部分：名字一栏、评分一栏、作者与角色一栏
   const scoreHTML = r.score != null
     ? `<span class="score-num">${fmtScore(r.score)}</span><span class="score-max">/10</span>`
@@ -1425,10 +1432,13 @@ function recordCard(r) {
   const tagRow = tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag" style="--tc:${t.color}"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : '';
   const lower = progRow + links + tagRow;
   return `<article class="card" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
-    <div class="cover">${coverHTML(r)}${badges}</div>
+    <div class="cover">${coverHTML(r)}</div>
     <div class="card-body">
       <div class="card-upper">
-        <h3 class="card-title">${esc(r.title)}</h3>
+        <div class="card-head">
+          <h3 class="card-title">${esc(r.title)}</h3>
+          ${isTv ? `<span class="card-status ${STATUS_CLS[st]}">${STATUS_LABEL[st]}</span>` : ''}
+        </div>
         ${r.titleEn ? `<p class="card-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</p>` : ''}
         <div class="card-score">${scoreHTML}</div>
         ${facts ? `<div class="card-facts">${esc(facts)}</div>` : ''}
