@@ -230,7 +230,7 @@ button{cursor:pointer}
 
 /* ---------- 列表视图 ---------- */
 .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s}
 .row:last-child{border-bottom:0}
 .row:hover{background:var(--surface-hi)}
 .row-thumb{width:46px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:#27272a;position:relative;border:1px solid var(--line)}
@@ -249,9 +249,10 @@ button{cursor:pointer}
 .rbadge i{width:5px;height:5px;border-radius:50%;background:currentColor}
 .row-sub{font-size:11.5px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-review{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-right{display:flex;align-items:center;gap:12px}
-.row-links{display:flex;align-items:center;gap:5px}
-.row-score{font-family:var(--serif);font-size:22px;font-weight:700;min-width:44px;text-align:right;white-space:nowrap}
+/* 列表模式：评分、资源按钮、追剧集数按钮排在名字与分类下方，左对齐并保留间距 */
+.row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:5px}
+.row-links{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.row-score{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;white-space:nowrap}
 .row-score small{font-family:var(--mono);font-size:9.5px;color:var(--t3);font-weight:400;margin-left:2px}
 
 /* ---------- 空状态 ---------- */
@@ -310,6 +311,9 @@ button{cursor:pointer}
 .link-chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .link-chip button{border:0;background:none;color:var(--t3);padding:0 2px;font-size:13px;line-height:1;display:inline-flex}
 .link-chip button:hover{color:var(--red-t)}
+.link-chip.editing{padding-right:5px;border-color:var(--line-2)}
+.link-chip input{height:20px;width:112px;padding:0 5px;border-radius:4px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--t1);font-family:var(--sans);font-size:12px;outline:none}
+.link-chip input:focus{border-color:rgba(10,132,255,.65)}
 .res-block{margin:0}
 .res-title{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--t3);margin:14px 0 7px}
 .res-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -487,7 +491,7 @@ button{cursor:pointer}
   .kbd-hint{display:none}
   .row-review{display:none}
   .row{padding:10px 12px;gap:10px}
-  .row-right{gap:8px}
+  .row-meta{gap:5px 8px}
   .row-links .res-pill:nth-child(n+2), .row-links .res-more{display:none}
   .add-btn span{display:none}
   .add-btn{padding:0 10px}
@@ -1035,13 +1039,36 @@ const LINK_SITES = [
   { test: /(^|\.)(115\.com|115cdn\.com)$/i, label: '115', color: '#3b82f6' },
   { test: /(^|\.)(pan\.uc\.cn|drive\.uc\.cn)$/i, label: 'UC网盘', color: '#ff7a1a' }
 ];
-function linkInfo(url) {
+// 未收录的站点：从域名里提炼一个简短的「网站名」显示，而不是整串英文域名
+function siteLabel(host) {
+  const h = String(host || '').toLowerCase();
+  if (!h) return '链接';
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(':')) return h; // IP 地址原样显示
+  const parts = h.split('.').filter(Boolean);
+  if (parts.length <= 1) return h;
+  let i = parts.length - 1;
+  // 两段式公共后缀（如 .com.cn / .co.uk / .gov.cn）
+  if (parts.length >= 3 && parts[i].length === 2 && /^(com|net|org|gov|edu|co|ac)$/.test(parts[i - 1])) i--;
+  let labels = parts.slice(0, i).filter(Boolean);
+  // 常见泛前缀（www / pan / drive / m 等）跳过，取真正有辨识度的一段
+  const GENERIC = /^(www|m|wap|h5|pc|pan|drive|share|link|links|yun|cloud|app|web|w)$/i;
+  if (labels.length >= 2 && GENERIC.test(labels[0])) labels = labels.slice(1);
+  return labels[0] || h;
+}
+function hashHue(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return `hsl(${h % 360} 62% 56%)`;
+}
+function linkInfo(url, names) {
   let u = null;
   try { u = new URL(url); } catch (e) {}
-  if (!u) return { label: '链接', color: '#8e8e93', host: '' };
+  if (!u) return { label: '链接', color: '#8e8e93', host: '', auto: '链接', custom: '' };
   const host = u.hostname.replace(/^www\./i, '');
   const hit = LINK_SITES.find(s => s.test.test(host));
-  return { label: hit ? hit.label : host, color: hit ? hit.color : '#8e8e93', host };
+  const auto = hit ? hit.label : siteLabel(host);
+  const custom = names && names[url] ? String(names[url]).trim().slice(0, 24) : '';
+  return { label: custom || auto, color: hit ? hit.color : hashHue(host), host, auto, custom };
 }
 function normLinkUrl(raw) {
   let s = String(raw || '').trim();
@@ -1070,8 +1097,69 @@ function extractLinks(raw) {
   });
   return [...new Set(out)];
 }
-function linkPillHTML(url, cls = '') {
-  const li = linkInfo(url);
+/* ---------- 未收录网站：联网读取网页标题作为站点名 ---------- */
+const siteResolving = new Set();
+const siteMiss = new Set();
+function cleanSiteTitle(raw) {
+  let t = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  // 标题常见形式「站名 - 说明」或「站名 | 说明」：取主名称段
+  const segs = t.split(/\s*[|｜\-–—_:：·•]\s*/).map(x => x.trim()).filter(Boolean);
+  if (segs.length > 1 && segs[0].length >= 2) t = segs[0];
+  // 去掉末尾的括号注释
+  const stripped = t.replace(/[（(【\[].{0,20}[）)】\]]\s*$/, '').trim();
+  if (stripped) t = stripped;
+  return t.slice(0, 24);
+}
+async function fetchSiteName(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const res = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(url), { signal: ctl.signal });
+    if (!res.ok) return '';
+    const j = await res.json();
+    const d = (j && j.data) || {};
+    const name = cleanSiteTitle(d.title);
+    if (name) return name;
+    const pub = String(d.publisher || '').trim();
+    if (pub && !/\./.test(pub)) return cleanSiteTitle(pub);
+  } catch (e) {} finally { clearTimeout(timer); }
+  return '';
+}
+// 扫描所有未命名的未收录链接，依次读取站点名并写回记录（随记录保存、同步，只解析一次）
+function autoNameLinks() {
+  const tasks = [];
+  for (const r of db.records) {
+    for (const u of (r.links || [])) {
+      if (r.linkNames && r.linkNames[u]) continue;
+      let host = '';
+      try { host = new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { continue; }
+      if (!host || LINK_SITES.some(s => s.test.test(host))) continue;
+      if (siteResolving.has(u) || siteMiss.has(u)) continue;
+      siteResolving.add(u);
+      tasks.push(u);
+    }
+  }
+  if (!tasks.length) return;
+  (async () => {
+    let changed = false;
+    for (const u of tasks) {
+      let name = '';
+      try { name = await fetchSiteName(u); } catch (e) {}
+      siteResolving.delete(u);
+      if (!name) { siteMiss.add(u); continue; }
+      for (const r of db.records) {
+        if ((r.links || []).includes(u)) {
+          if (!r.linkNames) r.linkNames = {};
+          if (!r.linkNames[u]) { r.linkNames[u] = name; changed = true; }
+        }
+      }
+    }
+    if (changed && persist()) render();
+  })();
+}
+function linkPillHTML(url, cls = '', names) {
+  const li = linkInfo(url, names);
   return `<a class="res-pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(li.label + ' · ' + url)}"><i class="dot" style="background:${li.color}"></i><span class="res-name">${esc(li.label)}</span><svg class="res-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`;
 }
 
@@ -1143,7 +1231,7 @@ function getVisible() {
       const epText = r.type === 'tv'
         ? (r.status === 'watching' ? `正在追 第${r.episode || 0}集 共${r.totalEpisodes || ''}集 集数` : (r.status === 'dropped' ? '弃置 弃剧 搁置' : '已完结'))
         : '书籍 图书';
-      const linkText = (r.links || []).map(u => linkInfo(u).label + ' ' + u).join(' ');
+      const linkText = (r.links || []).map(u => linkInfo(u, r.linkNames).label + ' ' + u).join(' ');
       const hay = [
         r.title, r.titleEn, r.author, r.synopsis, r.review, ...(r.characters || []), tagNames, linkText,
         r.type === 'tv' ? '电视剧 剧集 连续剧 导演 编剧 作者' : '书籍 书 图书 作者',
@@ -1218,7 +1306,7 @@ function recordCard(r) {
       ${watching && total ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, ep / total * 100)}%"></i></div>` : ''}
       <p class="card-review">${r.review ? esc(r.review) : '<span class="muted">还没有写评论</span>'}</p>
       ${r.characters.length ? `<div class="card-chars"><b>角色</b>${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</div>` : ''}
-      ${r.links && r.links.length ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm')).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
+      ${r.links && r.links.length ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
       ${tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : ''}
     </div>
   </article>`;
@@ -1231,9 +1319,7 @@ function recordRow(r) {
   const sub = [
     tags.map(t => t.name).join(' / '),
     r.author ? '作者：' + r.author : '',
-    r.links && r.links.length ? '资源：' + r.links.map(u => linkInfo(u).label).join(' / ') : '',
-    r.characters.length ? '角色：' + r.characters.slice(0, 3).join('、') : '',
-    watching ? (total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`) : ''
+    r.characters.length ? '角色：' + r.characters.slice(0, 3).join('、') : ''
   ].filter(Boolean).join('　·　');
   return `<div class="row" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="row-thumb">${coverHTML(r)}</div>
@@ -1241,11 +1327,11 @@ function recordRow(r) {
       <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[tvStatus(r)]}"><i></i>${STATUS_LABEL[tvStatus(r)]}</span>` : `<span class="rbadge">书籍</span>`}</div>
       ${r.review ? `<div class="row-review">${esc(r.review)}</div>` : ''}
       ${sub ? `<div class="row-sub">${esc(sub)}</div>` : ''}
-    </div>
-    <div class="row-right">
-      ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm')).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
-      ${watching ? `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled' : ''}>+1 集</button>` : ''}
-      <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
+      <div class="row-meta">
+        <div class="row-score">${r.score != null ? fmtScore(r.score) + '<small>/10</small>' : '<span class="score-none">未评分</span>'}</div>
+        ${r.links && r.links.length ? `<div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>` : ''}
+        ${watching ? `<button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled' : ''}>+1 集</button>` : ''}
+      </div>
     </div>
   </div>`;
 }
@@ -1260,6 +1346,7 @@ function render() {
   renderAlphaRail(list);
   syncSearchUI();
   updateSyncUI();
+  autoNameLinks();
 }
 
 /* ---------- 作品名首字母（字母分组 + 右侧字母导航） ---------- */
@@ -1506,7 +1593,7 @@ function renderDetail(r) {
         ${r.titleEn ? `<p class="detail-alt">${esc(r.titleEn)}</p>` : ''}
         ${r.author ? `<p class="detail-author"><b>作者</b><span>${esc(r.author)}</span></p>` : ''}
         <div class="detail-chips">${badges}${tags.map(t => `<button type="button" class="tagchip sm" data-action="tag-from-detail" data-tag="${t.id}" title="按这个分类筛选：${esc(tagPath(t))}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join('')}</div>
-        ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u)).join('')}</div></div>` : ''}
+        ${r.links && r.links.length ? `<div class="res-block"><span class="res-title">资源</span><div class="res-row">${r.links.map(u => linkPillHTML(u, '', r.linkNames)).join('')}</div></div>` : ''}
         ${watching ? epPanelHTML(r) : ''}
         <div class="d-review">${scoreBlock}<p class="d-review-text">${r.review ? nl(r.review) : '<span class="muted">还没有写评论</span>'}</p></div>
         <div class="d-sec"><h4>简介</h4><p>${r.synopsis ? nl(r.synopsis) : '<span class="muted">暂无简介</span>'}</p></div>
@@ -1572,6 +1659,17 @@ function deleteRecord(id) {
 /* ---------- 编辑器 ---------- */
 let draft = null, editingId = null, fromDetail = false;
 
+let editingLinkIdx = null;
+// 应用自定义的链接显示名（留空则恢复默认站点名）
+function applyLinkName(i, raw) {
+  if (!draft || !draft.links || !draft.links[i]) { editingLinkIdx = null; return; }
+  const u = draft.links[i];
+  const v = String(raw || '').trim().slice(0, 24);
+  if (!draft.linkNames) draft.linkNames = {};
+  if (v) draft.linkNames[u] = v; else delete draft.linkNames[u];
+  editingLinkIdx = null;
+  renderEditorState();
+}
 function openEditor(id = null, cameFromDetail = false) {
   const rec = id ? recById(id) : null;
   editingId = rec ? rec.id : null;
@@ -1580,6 +1678,8 @@ function openEditor(id = null, cameFromDetail = false) {
     ? JSON.parse(JSON.stringify(rec))
     : { type: 'tv', status: 'done', title: '', titleEn: '', author: '', synopsis: '', cover: null, characters: [], tags: [], links: [], score: 0, review: '', episode: 1, totalEpisodes: null };
   if (!Array.isArray(draft.links)) draft.links = [];
+  if (!draft.linkNames || typeof draft.linkNames !== 'object') draft.linkNames = {};
+  editingLinkIdx = null;
   if (draft.score == null) draft.score = 0;
   if (draft.type === 'tv' && !draft.status) draft.status = 'done';
 
@@ -1633,9 +1733,22 @@ function renderEditorState() {
   $('#charChips').innerHTML = draft.characters.map((c, i) => `<span class="char-chip">${esc(c)}<button type="button" data-action="ed-char-remove" data-i="${i}" aria-label="移除 ${esc(c)}">×</button></span>`).join('');
 
   $('#linkChips').innerHTML = (draft.links || []).map((u, i) => {
-    const li = linkInfo(u);
-    return `<span class="link-chip" title="${esc(u)}"><i class="dot" style="background:${li.color}"></i>${esc(li.label)}<button type="button" data-action="ed-link-remove" data-i="${i}" aria-label="移除 ${esc(li.label)} 链接">×</button></span>`;
+    const li = linkInfo(u, draft.linkNames);
+    if (editingLinkIdx === i) {
+      return `<span class="link-chip editing" title="${esc(u)}"><i class="dot" style="background:${li.color}"></i><input id="linkNameInput" type="text" maxlength="24" value="${esc((draft.linkNames && draft.linkNames[u]) || '')}" placeholder="${esc(li.auto || '显示名')}" aria-label="链接显示名"><button type="button" data-action="ed-link-name-ok" data-i="${i}" aria-label="确定" title="确定">✓</button><button type="button" data-action="ed-link-name-cancel" aria-label="取消" title="取消">×</button></span>`;
+    }
+    return `<span class="link-chip" title="${esc(u)}"><i class="dot" style="background:${li.color}"></i>${esc(li.label)}<button type="button" data-action="ed-link-rename" data-i="${i}" aria-label="修改 ${esc(li.label)} 的显示名" title="修改显示名">✎</button><button type="button" data-action="ed-link-remove" data-i="${i}" aria-label="移除 ${esc(li.label)} 链接" title="移除链接">×</button></span>`;
   }).join('');
+  if (editingLinkIdx != null) {
+    const inp = $('#linkNameInput');
+    if (inp) {
+      inp.focus(); inp.select();
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); applyLinkName(editingLinkIdx, inp.value); }
+        else if (e.key === 'Escape') { e.preventDefault(); editingLinkIdx = null; renderEditorState(); }
+      });
+    }
+  }
 
   $('#edTags').innerHTML = db.tags.length
     ? tagTreeList().map(({ t, depth }) => {
@@ -1725,6 +1838,7 @@ function saveEditor(e) {
     characters: draft.characters.filter(Boolean),
     tags: draft.tags.filter(id => db.tags.some(t => t.id === id)),
     links: (draft.links || []).filter(Boolean),
+    linkNames: (() => { const m = {}, links = (draft.links || []).filter(Boolean); links.forEach(u => { const v = draft.linkNames && draft.linkNames[u]; if (v && String(v).trim()) m[u] = String(v).trim().slice(0, 24); }); return m; })(),
     score: draft.score > 0 ? clamp(draft.score, 0.1, 10) : null,
     review: $('#edReview').value.trim(),
     status: isTv ? (draft.status === 'dropped' ? 'dropped' : (watching ? 'watching' : 'done')) : null,
@@ -2320,7 +2434,10 @@ function initEvents() {
         renderEditorState(); break;
       }
       case 'ed-char-remove': draft.characters.splice(+el.dataset.i, 1); renderEditorState(); break;
-      case 'ed-link-remove': if (draft && draft.links) { draft.links.splice(+el.dataset.i, 1); renderEditorState(); } break;
+      case 'ed-link-rename': editingLinkIdx = +el.dataset.i; renderEditorState(); break;
+      case 'ed-link-name-ok': { const inp = $('#linkNameInput'); applyLinkName(+el.dataset.i, inp ? inp.value : ''); break; }
+      case 'ed-link-name-cancel': editingLinkIdx = null; renderEditorState(); break;
+      case 'ed-link-remove': if (draft && draft.links) { const ri = +el.dataset.i, ru = draft.links[ri]; draft.links.splice(ri, 1); if (draft.linkNames && ru) delete draft.linkNames[ru]; if (editingLinkIdx === ri) editingLinkIdx = null; renderEditorState(); } break;
     }
   });
 
