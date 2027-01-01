@@ -116,7 +116,12 @@ button{cursor:pointer}
 .eyebrow{font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;color:var(--t3);margin:0 0 8px;text-transform:uppercase;font-weight:600}
 .page-title{font-family:var(--sans);font-size:31px;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em;color:var(--t1)}
 .page-meta{font-size:12.5px;color:var(--t2);margin:8px 0 0}
-.head-tools{display:flex;align-items:center;gap:8px;padding-bottom:2px}
+.head-tools{display:grid;grid-template-columns:240px auto auto;justify-content:end;align-items:center;gap:8px;padding-bottom:0}
+.head-tools .search{position:relative;width:240px;max-width:240px;margin:0;display:flex;align-items:center}
+.head-tools .search input{height:32px;padding:0 50px 0 34px}
+.head-tools .search kbd{right:8px}
+.head-tools .search-clear{right:8px}
+.head-tools .select{height:32px}
 
 /* ---------- 控件 ---------- */
 .btn{height:32px;padding:0 13px;border-radius:7px;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--t1);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .18s,border-color .18s,color .18s;white-space:nowrap;font-family:var(--sans);text-decoration:none}
@@ -149,6 +154,7 @@ button{cursor:pointer}
 
 /* ---------- 检索区 ---------- */
 .filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:20px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.filterbar .add-btn{margin-left:auto;height:25px;padding:0 11px;font-size:12px;border-radius:6px;gap:5px}
 .f-group{display:flex;align-items:center;gap:8px}
 .f-label{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;flex:none}
 .tagbar{display:flex;align-items:flex-start;gap:10px;margin:0 0 22px;flex-wrap:wrap}
@@ -493,6 +499,9 @@ button{cursor:pointer}
 .sync-msg.err{color:var(--red-t)}
 
 /* ---------- 响应式 ---------- */
+@media (min-width: 961px){
+  .topbar{display:none}
+}
 @media (max-width: 1100px){
   .content{padding:24px 26px 44px}
   .topbar{padding:0 24px}
@@ -543,6 +552,10 @@ button{cursor:pointer}
   .tag-new-row{flex-wrap:wrap}
   .tag-new-row .tm-parent{width:100%;flex:1 1 100%}
   .detail-alt{font-size:14px}
+  .head-tools{display:flex;flex-wrap:wrap;width:100%}
+  .head-tools .search{flex:1 1 100%;width:100%;max-width:none;order:1}
+  .head-tools .select{order:2}
+  .head-tools .seg{order:3}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
@@ -586,17 +599,6 @@ button{cursor:pointer}
       <button type="button" class="icon-btn menu-btn" data-action="open-drawer" aria-label="打开导航菜单">
         <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <div class="search">
-        <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索名称、简介、角色名、评论、分类…" aria-label="搜索记录">
-        <kbd id="searchKbd">⌘K</kbd>
-        <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>
-          <svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <button type="button" class="btn btn-primary add-btn" data-action="open-editor">
-        <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>添加记录</span>
-      </button>
     </header>
 
     <div class="content" id="content">
@@ -607,6 +609,14 @@ button{cursor:pointer}
           <p class="page-meta" id="pageMeta"></p>
         </div>
         <div class="head-tools">
+      <div class="search">
+        <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索名称、简介、角色名、评论、分类…" aria-label="搜索记录">
+        <kbd id="searchKbd">⌘K</kbd>
+        <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索" hidden>
+          <svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
           <select class="select" id="sortSel" aria-label="排序方式">
             <option value="updated">最近更新</option>
             <option value="score">评分最高</option>
@@ -1632,6 +1642,7 @@ function renderFilterbar() {
     ${coverOpts.map(([v, l]) => `<option value="${v}" ${state.cover === v ? 'selected' : ''}>${l}</option>`).join('')}
   </select></div>`;
   if (hasActiveFilter()) h += `<button type="button" class="btn btn-ghost btn-sm" data-action="clear-filters">清除筛选</button>`;
+  h += `<button type="button" class="btn btn-primary add-btn" data-action="open-editor"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>添加记录</span></button>`;
   fb.innerHTML = h;
 }
 
@@ -2370,20 +2381,41 @@ function mergeStates(local, remote) {
   return { records, tags, tomb: { records: prune(tR), tags: prune(tT) } };
 }
 
-function readGist(gist) {
+// 读取 Gist 里的单个文件：超过 1MB 时 GitHub 接口会截断内容（truncated），此时改从 raw_url 下载完整原文
+async function gistFileText(f) {
+  if (!f) return null;
+  if (!f.truncated && typeof f.content === 'string') return f.content;
+  if (!f.raw_url) return null;
+  let res = await fetch(f.raw_url);
+  if (!res.ok) {
+    // 某些私有 Gist 的原文地址需要带令牌访问
+    res = await fetch(f.raw_url, { headers: { 'Authorization': 'Bearer ' + sync.token } });
+  }
+  if (!res.ok) { const e = new Error('读取云端数据文件失败（HTTP ' + res.status + '）'); e.status = res.status; throw e; }
+  return res.text();
+}
+async function readGist(gist) {
   const files = (gist && gist.files) || {};
   const main = files[GIST_FILE];
-  if (!main || typeof main.content !== 'string') return null;
-  if (main.truncated) { const e = new Error('云端数据文件过大被截断'); e.status = 0; throw e; }
+  if (!main) return null;
+  const mainText = await gistFileText(main);
+  if (typeof mainText !== 'string') return null;
   let data;
-  try { data = JSON.parse(main.content); } catch (e) { return null; }
+  try { data = JSON.parse(mainText); } catch (e) { return null; }
   const covers = data.covers || {};
-  const records = (data.records || []).map(r => {
+  const records = [];
+  for (const r of (data.records || [])) {
     const fn = covers[r.id];
     const f = fn ? files[fn] : null;
-    const cover = (f && !f.truncated && typeof f.content === 'string' && /^data:image\//.test(f.content)) ? f.content : null;
-    return { ...r, cover: cover || null };
-  });
+    let cover = null;
+    if (f) {
+      try {
+        const txt = await gistFileText(f);
+        if (typeof txt === 'string' && /^data:image\//.test(txt)) cover = txt;
+      } catch (e) { cover = null; }
+    }
+    records.push({ ...r, cover: cover || null });
+  }
   return { records, tags: data.tags || [], tomb: data.tomb || { records: {}, tags: {} } };
 }
 
@@ -2417,7 +2449,7 @@ async function syncNow(manual = false) {
       try { gist = await ghFetch('/gists/' + sync.gistId); }
       catch (e) { if (e.status === 404) { sync.gistId = ''; saveSync(); } else throw e; }
     }
-    const remote = gist ? readGist(gist) : null;
+    const remote = gist ? await readGist(gist) : null;
     if (!db.tomb) db.tomb = { records: {}, tags: {} };
     // 新设备首次同步且本地只有示例数据时，丢弃示例，直接以云端为准
     if (!sync.lastSyncAt && remote && remote.records.length && !db.records.some(r => !r.seed)) {
