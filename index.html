@@ -243,7 +243,10 @@ button{cursor:pointer}
 .card-title{font-family:var(--sans);font-size:18.5px;font-weight:700;line-height:1.32;margin:0;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-alt{font-size:11.5px;line-height:1.4;color:var(--t3);margin:-3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
 .card-facts{font-size:11.5px;line-height:1.5;color:var(--t3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card-score{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:24px}
+.card-chars{font-size:11.5px;line-height:1.4;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:auto;padding-left:8px;text-align:right}
+.card-syn{margin:0;font-size:11.5px;line-height:1.6;color:var(--t2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.card-review{margin:0;font-size:10.5px;line-height:1.6;color:rgba(235,235,245,.28);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.card-score{display:flex;align-items:center;flex-wrap:nowrap;gap:4px 6px;min-height:24px}
 .score-num{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1;color:#f5f5f7}
 .score-max{font-family:var(--mono);font-size:10px;color:var(--t3)}
 .score-none{font-size:11.5px;color:var(--t3)}
@@ -291,6 +294,8 @@ button{cursor:pointer}
 /* 简介默认显示 4 行，超出省略，完整内容在详情里看；上下两部分只留空，不加横线 */
 .row-syn{font-size:11.5px;color:var(--t2);align-items:flex-start}
 .row-syn span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;line-height:1.6;min-width:0}
+.row-review{align-items:flex-start}
+.row-review p{margin:0;font-size:10.5px;line-height:1.6;color:rgba(235,235,245,.28);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;min-width:0}
 .row-lower{display:flex;flex-direction:column;gap:8px}
 .row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
 .row-progress{display:flex;align-items:center;gap:8px}
@@ -519,7 +524,8 @@ button{cursor:pointer}
   .card-body{padding:10px 11px 12px;gap:6px}
   .card-title{font-size:15px}
   .score-num{font-size:19px}
-  .card-review{-webkit-line-clamp:2;font-size:11.5px}
+  .card-review{-webkit-line-clamp:2;font-size:10.5px}
+  .card-syn{-webkit-line-clamp:3}
   .page-title{font-size:26px}
   .card .score-max{display:none}
   .card .card-score{gap:4px 5px}
@@ -1419,15 +1425,17 @@ function recordCard(r) {
   const ep = r.episode || 0, total = r.totalEpisodes;
   const maxed = watching && total && ep >= total;
   const st = tvStatus(r);
-  // 上部分：名字一栏、评分一栏、作者与角色一栏
+  // 上部分：名字一栏、标签一栏（名称下面）、评分＋角色一栏、作者一栏、简介一栏
   const scoreHTML = r.score != null
     ? `<span class="score-num">${fmtScore(r.score)}</span><span class="score-max">/10</span>`
     : `<span class="score-none">未评分</span>`;
-  const facts = [
-    r.author ? r.author : '',
-    r.characters.length ? r.characters.slice(0, 4).join(' · ') + (r.characters.length > 4 ? ' 等' : '') : ''
-  ].filter(Boolean).join(' · ');
-  // 下部分：追到第几集 + 加一集按钮一栏、资源按钮一栏、标签一栏
+  const chars = r.characters.length
+    ? `<span class="card-chars" title="${esc(r.characters.join(' · '))}">${esc(r.characters.slice(0, 4).join(' · '))}${r.characters.length > 4 ? ' 等' : ''}</span>`
+    : '';
+  const tagRow = tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag" style="--tc:${t.color}"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : '';
+  const authorRow = r.author ? `<div class="card-facts">${esc(r.author)}</div>` : '';
+  const synRow = r.synopsis ? `<p class="card-syn">${esc(r.synopsis)}</p>` : '';
+  // 下部分：追到第几集 + 加一集按钮一栏、资源按钮一栏、评论一栏（有评论才显示，显示在资源按钮下面）
   let progRow = '';
   if (watching) {
     progRow = `<div class="card-prog"><span class="ep-tag">${total ? `${ep} / ${total} 集` : `第 ${ep} 集`}</span>` +
@@ -1439,8 +1447,8 @@ function recordCard(r) {
   const links = r.links && r.links.length
     ? `<div class="card-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div>`
     : '';
-  const tagRow = tags.length ? `<div class="card-tags">${tags.map(t => `<span class="mini-tag" style="--tc:${t.color}"><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join('')}</div>` : '';
-  const lower = progRow + links + tagRow;
+  const review = (r.review || '').trim() ? `<p class="card-review">${esc(r.review.trim())}</p>` : '';
+  const lower = progRow + links + review;
   return `<article class="card" data-action="open-record" data-id="${r.id}" data-lid="${titleLetter(r.title)}" tabindex="0" role="button" aria-label="查看《${esc(r.title)}》详情">
     <div class="cover">${coverHTML(r)}</div>
     <div class="card-body">
@@ -1450,8 +1458,10 @@ function recordCard(r) {
           ${isTv ? `<span class="card-status ${STATUS_CLS[st]}">${STATUS_LABEL[st]}</span>` : ''}
         </div>
         ${r.titleEn ? `<p class="card-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</p>` : ''}
-        <div class="card-score">${scoreHTML}</div>
-        ${facts ? `<div class="card-facts">${esc(facts)}</div>` : ''}
+        ${tagRow}
+        <div class="card-score">${scoreHTML}${chars}</div>
+        ${authorRow}
+        ${synRow}
       </div>
       ${lower ? `<div class="card-lower">${lower}</div>` : ''}
     </div>
@@ -1477,6 +1487,7 @@ function recordRow(r) {
   const linksRow = r.links && r.links.length
     ? `<div class="row-line row-links-line"><div class="row-links">${r.links.slice(0, 2).map(u => linkPillHTML(u, 'sm', r.linkNames, r.linkAuto)).join('')}${r.links.length > 2 ? `<span class="res-more">+${r.links.length - 2}</span>` : ''}</div></div>`
     : '';
+  const reviewRow = (r.review || '').trim() ? `<div class="row-line row-review"><p>${esc(r.review.trim())}</p></div>` : '';
   let progRow = '';
   if (watching) progRow = `<div class="row-line row-progress"><span class="row-ep">${total ? `第 ${ep}/${total} 集` : `看到第 ${ep} 集`}</span><button type="button" class="ep-plus" data-action="ep-plus" data-id="${r.id}" ${maxed ? 'disabled title="已看到最后一集"' : ''}>+1 集</button></div>`;
   else if (isTv && st === 'done' && total) progRow = `<div class="row-line row-progress"><span class="row-ep">共 ${total} 集</span></div>`;
@@ -1487,7 +1498,7 @@ function recordRow(r) {
         <div class="row-top"><h3 class="row-title">${esc(r.title)}</h3>${r.titleEn ? `<span class="row-alt" title="${esc(r.titleEn)}">${esc(r.titleEn)}</span>` : ''}${isTv ? `<span class="rbadge ${STATUS_CLS[st]}">${STATUS_LABEL[st]}</span>` : `<span class="rbadge">书籍</span>`}</div>
         ${facts}${chars}${syn}
       </div>
-      <div class="row-lower">${scoreRow}${linksRow}${progRow}</div>
+      <div class="row-lower">${scoreRow}${linksRow}${reviewRow}${progRow}</div>
     </div>
   </div>`;
 }
